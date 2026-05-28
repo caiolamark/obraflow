@@ -1,0 +1,197 @@
+/* ── Título ── */
+.titulo {
+  font-size: 2rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  margin-bottom: 16px;
+}
+
+/* ── Banner ── */
+.banner {
+  background: var(--surface2);
+  border-radius: 10px;
+  padding: 12px 20px;
+  margin-bottom: 20px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border: 1px solid var(--border);
+}
+
+.bannerDot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--accent);
+  flex-shrink: 0;
+}
+
+.bannerLabel {
+  font-size: 10px;
+  color: var(--muted);
+  letter-spacing: 1px;
+}
+
+.bannerNome {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.bannerOrcamento {
+  margin-left: auto;
+  text-align: right;
+}
+
+.bannerValor {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.bannerBtn {
+  margin-left: 8px;
+  font-size: 11px;
+}
+
+/* ── Empty state ── */
+.emptyWrap {
+  padding: 40px;
+  text-align: center;
+}
+
+.emptyIco {
+  font-size: 48px;
+  margin-bottom: 16px;
+}
+
+.emptyTitulo {
+  font-size: 16px;
+  font-weight: 600;
+  margin-bottom: 8px;
+  color: var(--text);
+}
+
+.emptyDesc {
+  font-size: 13px;
+  color: var(--muted);
+  margin-bottom: 24px;
+}
+
+/* ── Carregando ── */
+.carregando {
+  text-align: center;
+  color: var(--muted);
+  padding: 40px 0;
+  font-size: 13px;
+}
+
+/* ── Cards de totais ── */
+.statsRow {
+  display: flex;
+  gap: 16px;
+  margin-bottom: 32px;
+  flex-wrap: wrap;
+  align-items: stretch;
+}
+
+.statCard {
+  background: var(--surface2);
+  border-radius: 10px;
+  padding: 20px 24px;
+  flex: 1;
+  min-width: 160px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.statLabel {
+  font-size: 10px;
+  color: var(--muted);
+  letter-spacing: 1px;
+  margin-bottom: 6px;
+}
+
+.statValor {
+  font-size: 22px;
+  font-family: 'Bebas Neue', sans-serif;
+}
+
+.statCorOrcado { color: #c8b89a; }
+.statCorMedido { color: var(--accent2); }
+.statCorFalta  { color: var(--accent); }
+.statCorPct    { color: #f5a623; }
+
+/* ── Tabela ── */
+.tabelaWrap {
+  background: var(--surface2);
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.tabela {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.tabelaHeadRow {
+  border-bottom: 1px solid var(--border);
+}
+
+.th {
+  padding: 12px 16px;
+  text-align: left;
+  font-size: 10px;
+  color: var(--muted);
+  letter-spacing: 1px;
+  font-weight: 600;
+}
+
+.tr {
+  border-bottom: 1px solid var(--border);
+}
+
+.tr:last-child {
+  border-bottom: none;
+}
+
+.trAlternado {
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.tdNome   { padding: 12px 16px; color: var(--text); }
+.tdMuted  { padding: 12px 16px; color: var(--muted); }
+.tdNormal { padding: 12px 16px; color: var(--text); }
+.tdMedido { padding: 12px 16px; color: var(--accent2); }
+.tdFalta  { padding: 12px 16px; color: var(--accent); }
+.tdPct    { padding: 12px 16px; }
+
+/* ── Barra de progresso ── */
+.barraWrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.barraTrack {
+  flex: 1;
+  height: 6px;
+  background: var(--border);
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.barraFill {
+  height: 100%;
+  background: var(--accent);
+  border-radius: 3px;
+  transition: width 0.5s ease;
+}
+
+.barraPct {
+  font-size: 11px;
+  color: var(--muted);
+  min-width: 36px;
+}

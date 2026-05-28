@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react'
 import { supabase } from '../lib/supabase'
 import { useApp } from '../context/AppContext'
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, LabelList } from 'recharts'
+import styles from './Comparativo.module.css'
 
 const CATEGORIAS = ['Diretos Civil', 'Diretos Instalações', 'Indiretos']
 
@@ -19,24 +20,19 @@ function fmtMes(mes) {
 function BannerObra({ obraAtiva, onTrocar }) {
   if (!obraAtiva) return null
   return (
-    <div style={{
-      background: 'var(--surface2)', borderRadius: '10px',
-      padding: '12px 20px', marginBottom: '20px',
-      display: 'flex', alignItems: 'center', gap: '12px',
-      border: '1px solid var(--border)'
-    }}>
-      <div style={{ width: '10px', height: '10px', borderRadius: '50%', background: 'var(--accent)', flexShrink: 0 }} />
+    <div className={styles.banner}>
+      <div className={styles.bannerDot} />
       <div>
-        <div style={{ fontSize: '10px', color: 'var(--muted)', letterSpacing: '1px' }}>OBRA SELECIONADA</div>
-        <div style={{ fontSize: '15px', fontWeight: 700, color: 'var(--text)' }}>{obraAtiva.nome.toUpperCase()}</div>
+        <div className={styles.bannerLabel}>OBRA SELECIONADA</div>
+        <div className={styles.bannerNome}>{obraAtiva.nome.toUpperCase()}</div>
       </div>
       {obraAtiva.orcamento > 0 && (
-        <div style={{ marginLeft: 'auto', textAlign: 'right' }}>
-          <div style={{ fontSize: '10px', color: 'var(--muted)', letterSpacing: '1px' }}>ORÇAMENTO</div>
-          <div style={{ fontSize: '14px', fontWeight: 700, color: 'var(--accent)' }}>{fmt(obraAtiva.orcamento)}</div>
+        <div className={styles.bannerOrcamento}>
+          <div className={styles.bannerLabel}>ORÇAMENTO</div>
+          <div className={styles.bannerValor}>{fmt(obraAtiva.orcamento)}</div>
         </div>
       )}
-      <button className="btn btn-ghost btn-sm" onClick={onTrocar} style={{ marginLeft: '8px', fontSize: '11px' }}>
+      <button className="btn btn-ghost btn-sm" onClick={onTrocar} style={{ marginLeft: '8px' }}>
         Trocar obra
       </button>
     </div>
@@ -92,10 +88,10 @@ export function Comparativo({ onNav }) {
   const CustomTooltip = ({ active, payload, label }) => {
     if (!active || !payload?.length) return null
     return (
-      <div style={{ background: '#1a1814', border: '1px solid #333', borderRadius: '6px', padding: '8px 12px', fontSize: '12px' }}>
-        <div style={{ fontWeight: 700, marginBottom: '6px', color: '#fff' }}>{label}</div>
+      <div className={styles.tooltip}>
+        <div className={styles.tooltipLabel}>{label}</div>
         {payload.map((p, i) => (
-          <div key={i} style={{ color: p.fill, marginBottom: '2px' }}>
+          <div key={i} className={styles.tooltipItem} style={{ color: p.fill }}>
             {p.name}: {p.value}%
           </div>
         ))}
@@ -104,12 +100,10 @@ export function Comparativo({ onNav }) {
   }
 
   if (!obraAtiva) return (
-    <div style={{ padding: '40px', textAlign: 'center' }}>
-      <div style={{ fontSize: '48px', marginBottom: '16px' }}>📊</div>
-      <div style={{ fontSize: '16px', fontWeight: 600, marginBottom: '8px', color: 'var(--text)' }}>
-        Nenhuma obra selecionada
-      </div>
-      <div style={{ fontSize: '13px', color: 'var(--muted)', marginBottom: '24px' }}>
+    <div className={styles.emptyWrap}>
+      <div className={styles.emptyIco}>📊</div>
+      <div className={styles.emptyTitulo}>Nenhuma obra selecionada</div>
+      <div className={styles.emptyDesc}>
         Vá até a aba Obras, abra a obra desejada e volte aqui para comparar.
       </div>
       <button className="btn btn-primary" onClick={() => onNav('obras')}>→ Ir para Obras</button>
@@ -118,26 +112,22 @@ export function Comparativo({ onNav }) {
 
   return (
     <div>
-      <div className="pg-title" style={{ fontSize: '2rem', fontWeight: 800, textTransform: 'uppercase', marginBottom: '16px' }}>
-        Comparativo
-      </div>
+      <div className={`pg-title ${styles.titulo}`}>Comparativo</div>
 
       <BannerObra obraAtiva={obraAtiva} onTrocar={() => onNav('obras')} />
 
       {chartData.length > 0 && (
-        <div className="card" style={{ marginBottom: '24px' }}>
-          <div style={{ fontSize: '11px', fontWeight: 700, letterSpacing: '1px', opacity: 0.5, marginBottom: '16px', textTransform: 'uppercase' }}>
-            Avanço Geral da Obra — Mês a Mês
-          </div>
-          <div style={{ display: 'flex', gap: '16px', marginBottom: '12px', flexWrap: 'wrap' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '11px', opacity: 0.7 }}>
-              <div style={{ width: 10, height: 10, borderRadius: 2, background: '#f5a623' }} /> % do mês
+        <div className={`card ${styles.chartCard}`}>
+          <div className={styles.chartSubtitulo}>Avanço Geral da Obra — Mês a Mês</div>
+          <div className={styles.chartLegenda}>
+            <div className={styles.legendaItem}>
+              <div className={styles.legendaDot} style={{ background: '#f5a623' }} /> % do mês
             </div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '11px', opacity: 0.7 }}>
-              <div style={{ width: 10, height: 10, borderRadius: 2, background: '#e8714a' }} /> % acumulado
+            <div className={styles.legendaItem}>
+              <div className={styles.legendaDot} style={{ background: '#e8714a' }} /> % acumulado
             </div>
           </div>
-          <div style={{ width: '100%', height: 260 }}>
+          <div className={styles.chartWrap}>
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={chartData} margin={{ top: 16, right: 16, left: -16, bottom: 8 }} barCategoryGap="30%">
                 <XAxis dataKey="mes" tick={{ fontSize: 12, fill: 'var(--muted, #888)' }} />
@@ -159,30 +149,26 @@ export function Comparativo({ onNav }) {
         const lista = pacotes.filter(p => p.categoria === cat && pacotesMedidos.has(p.id))
         if (!lista.length) return null
         return (
-          <div key={cat} style={{ marginBottom: '24px' }}>
-            <div style={{ fontSize: '11px', fontWeight: 700, letterSpacing: '1px', opacity: 0.5, marginBottom: '8px', textTransform: 'uppercase' }}>
-              {cat}
-            </div>
-            <div className="card" style={{ padding: 0, overflowX: 'auto' }}>
-              <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '13px' }}>
+          <div key={cat} className={styles.categoriaBloco}>
+            <div className={styles.categoriaLabel}>{cat}</div>
+            <div className={`card ${styles.tabelaCard}`}>
+              <table className={styles.tabela}>
                 <thead>
-                  <tr style={{ borderBottom: '1px solid var(--border)' }}>
-                    <th style={{ textAlign: 'left', padding: '12px 16px', fontSize: '11px', fontWeight: 700, opacity: 0.5, textTransform: 'uppercase' }}>Pacote</th>
+                  <tr className={styles.tabelaHead}>
+                    <th className={styles.th}>Pacote</th>
                     {medicoes.map(m => (
-                      <th key={m.id} style={{ textAlign: 'left', padding: '12px 16px', fontSize: '11px', fontWeight: 700, opacity: 0.5, textTransform: 'uppercase' }}>
-                        {fmtMes(m.mes).toUpperCase()}
-                      </th>
+                      <th key={m.id} className={styles.th}>{fmtMes(m.mes).toUpperCase()}</th>
                     ))}
                   </tr>
                 </thead>
                 <tbody>
                   {lista.map(p => (
-                    <tr key={p.id} style={{ borderTop: '1px solid var(--border)' }}>
-                      <td style={{ padding: '12px 16px' }}>{p.nome}</td>
+                    <tr key={p.id} className={styles.tabelaRow}>
+                      <td className={styles.td}>{p.nome}</td>
                       {medicoes.map(m => {
                         const pct = pctPacoteMes(p, m.id)
                         return (
-                          <td key={m.id} style={{ padding: '12px 16px', opacity: pct === null ? 0.3 : 1 }}>
+                          <td key={m.id} className={styles.td} style={{ opacity: pct === null ? 0.3 : 1 }}>
                             {pct !== null ? `${pct}%` : '—'}
                           </td>
                         )

@@ -1,0 +1,202 @@
+/* ── Empty state ── */
+.emptyWrap {
+  padding: 40px;
+  text-align: center;
+}
+
+.emptyIco {
+  font-size: 48px;
+  margin-bottom: 16px;
+}
+
+.emptyTitulo {
+  font-size: 16px;
+  font-weight: 600;
+  margin-bottom: 8px;
+  color: var(--text);
+}
+
+.emptyDesc {
+  font-size: 13px;
+  color: var(--muted);
+  margin-bottom: 24px;
+}
+
+/* ── Overlay de salvando ── */
+.salvandoOverlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(26, 24, 20, 0.6);
+  z-index: 300;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  backdrop-filter: blur(3px);
+}
+
+.salvandoBox {
+  background: var(--surface, #fff);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 32px 48px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.salvandoIco {
+  font-size: 24px;
+}
+
+.salvandoTexto {
+  font-size: 13px;
+  font-weight: 600;
+  font-family: 'IBM Plex Mono', monospace;
+}
+
+/* ── Título ── */
+.titulo {
+  font-size: 2rem;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+/* ── Banner ── */
+.banner {
+  background: var(--surface2);
+  border-radius: 10px;
+  padding: 12px 20px;
+  margin-bottom: 20px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border: 1px solid var(--border);
+}
+
+.bannerDot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--accent);
+  flex-shrink: 0;
+}
+
+.bannerLabel {
+  font-size: 10px;
+  color: var(--muted);
+  letter-spacing: 1px;
+}
+
+.bannerNome {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.bannerOrcamento {
+  margin-left: auto;
+  text-align: right;
+}
+
+.bannerValor {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.bannerBtn {
+  margin-left: 8px;
+  font-size: 11px;
+}
+
+/* ── Navegação entre steps ── */
+.navDir {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 14px;
+}
+
+.navEntre {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 14px;
+}
+
+/* ── Step 1 ── */
+.fgNoMargin {
+  margin: 0;
+}
+
+/* ── Step 2 ── */
+.step2Hint {
+  font-size: 12px;
+  color: var(--muted);
+  margin-bottom: 10px;
+}
+
+.catBloco {
+  grid-column: 1 / -1;
+}
+
+/* ── Step 3 ── */
+.pacoteTotal {
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.pavVal {
+  margin-left: auto;
+  font-size: 12px;
+  color: var(--accent2);
+  font-weight: 600;
+  width: 110px;
+  text-align: right;
+  flex-shrink: 0;
+}
+
+/* ── Step 4 — Tabela de resultado ── */
+.resultadoTable {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.resultadoTh {
+  color: #6b6660;
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  padding: 6px 0;
+  border-bottom: 1px solid #333;
+  text-align: left;
+}
+
+.resultadoTbody {
+  color: #ccc;
+}
+
+.resultadoTd {
+  padding: 7px 0;
+}
+
+.totalLabel {
+  padding-top: 12px;
+  font-weight: 700;
+  color: #fff;
+  font-size: 14px;
+}
+
+.totalValor {
+  padding-top: 12px;
+  font-weight: 700;
+  color: #f0b429;
+}
+
+/* ── Step 4 — Detalhe ── */
+.detalheLabel {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-bottom: 12px;
+  color: var(--muted);
+}

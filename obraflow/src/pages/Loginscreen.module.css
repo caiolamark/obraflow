@@ -1,0 +1,24 @@
+/* ── Logo ── */
+.logoWrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+.logo {
+  width: 180px;
+  height: auto;
+  display: block;
+}
+
+/* ── Mensagem de sucesso ── */
+.sucesso {
+  color: var(--accent2);
+}
+
+/* ── Botão de submit ── */
+.btnSubmit {
+  width: 100%;
+  justify-content: center;
+}

@@ -1,0 +1,288 @@
+/* ── Título ── */
+.titulo {
+  font-size: 2rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  margin-bottom: 16px;
+}
+
+/* ── Banner ── */
+.banner {
+  background: var(--surface2);
+  border-radius: 10px;
+  padding: 12px 20px;
+  margin-bottom: 20px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border: 1px solid var(--border);
+}
+
+.bannerDot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--accent);
+  flex-shrink: 0;
+}
+
+.bannerLabel {
+  font-size: 10px;
+  color: var(--muted);
+  letter-spacing: 1px;
+}
+
+.bannerNome {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.bannerOrcamento {
+  margin-left: auto;
+  text-align: right;
+}
+
+.bannerValor {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.bannerBtn {
+  margin-left: 8px;
+  font-size: 11px;
+}
+
+/* ── Empty state ── */
+.emptyWrap {
+  padding: 40px;
+  text-align: center;
+}
+
+.emptyIco {
+  font-size: 48px;
+  margin-bottom: 16px;
+}
+
+.emptyTitulo {
+  font-size: 16px;
+  font-weight: 600;
+  margin-bottom: 8px;
+  color: var(--text);
+}
+
+.emptyDesc {
+  font-size: 13px;
+  color: var(--muted);
+  margin-bottom: 24px;
+}
+
+/* ── Card de medição ── */
+.medicaoCard {
+  margin-bottom: 8px;
+  padding: 0;
+}
+
+.medicaoHeader {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  cursor: pointer;
+}
+
+.medicaoMes {
+  background: var(--border);
+  border-radius: 4px;
+  padding: 3px 8px;
+  font-size: 12px;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.medicaoTotal {
+  font-weight: 700;
+  font-size: 15px;
+}
+
+.badgeMes {
+  background: #f5a62322;
+  color: #f5a623;
+  border-radius: 4px;
+  padding: 3px 8px;
+  font-size: 12px;
+}
+
+.badgeAcum {
+  background: #33333322;
+  border-radius: 4px;
+  padding: 3px 8px;
+  font-size: 12px;
+}
+
+.medicaoChevron {
+  margin-left: auto;
+  opacity: 0.4;
+}
+
+/* ── Detalhe expandido ── */
+.medicaoDetalhe {
+  border-top: 1px solid var(--border);
+  padding: 16px;
+}
+
+.semDetalhes {
+  opacity: 0.4;
+  font-size: 13px;
+  text-align: center;
+  padding: 12px 0;
+}
+
+/* ── Chart ── */
+.chartTitulo {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  opacity: 0.5;
+  margin-bottom: 12px;
+  text-transform: uppercase;
+}
+
+.chartWrap {
+  width: 100%;
+  height: 220px;
+  margin-bottom: 24px;
+}
+
+/* ── Tooltip ── */
+.tooltip {
+  background: #1a1814;
+  border: 1px solid #333;
+  border-radius: 6px;
+  padding: 8px 12px;
+  font-size: 12px;
+}
+
+.tooltipNome {
+  font-weight: 700;
+  margin-bottom: 4px;
+  color: #fff;
+}
+
+.tooltipPct {
+  color: #f5a623;
+}
+
+.tooltipCat {
+  color: #888;
+  font-size: 11px;
+}
+
+/* ── Legenda ── */
+.legenda {
+  display: flex;
+  gap: 16px;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+}
+
+.legendaItem {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  opacity: 0.7;
+}
+
+.legendaDot {
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+}
+
+/* ── Categorias ── */
+.categoriaBloco {
+  margin-bottom: 24px;
+}
+
+.categoriaLabel {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  opacity: 0.5;
+  margin-bottom: 10px;
+  text-transform: uppercase;
+}
+
+/* ── Pacote ── */
+.pacoteBloco {
+  margin-bottom: 12px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.pacoteHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 9px 14px;
+  background: var(--surface, #f0ede8);
+}
+
+.pacoteNome {
+  font-weight: 700;
+  font-size: 13px;
+}
+
+.pacoteHeaderDireita {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.pacoteValor {
+  font-size: 12px;
+  opacity: 0.55;
+}
+
+.pacotePct {
+  background: #f5a62333;
+  color: #f5a623;
+  padding: 2px 10px;
+  border-radius: 4px;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+/* ── Pavimentos ── */
+.pavRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 14px 6px 28px;
+  border-top: 1px solid var(--border);
+  font-size: 12px;
+}
+
+.pavNome {
+  opacity: 0.65;
+}
+
+.pavDireita {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.pavVal {
+  opacity: 0.45;
+}
+
+.pavPct {
+  background: var(--border);
+  padding: 2px 8px;
+  border-radius: 4px;
+  opacity: 0.8;
+}

@@ -1,0 +1,144 @@
+/* ── Cabeçalho ── */
+.breadcrumb {
+  font-size: 12px;
+  margin-bottom: 4px;
+}
+
+.breadcrumbLink {
+  color: var(--accent);
+  cursor: pointer;
+}
+
+.titulo {
+  font-size: 2rem;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.orcamento {
+  font-size: 13px;
+  opacity: 0.6;
+  margin-top: 4px;
+}
+
+.headerAcoes {
+  display: flex;
+  gap: 8px;
+}
+
+/* ── Categorias ── */
+.categoriaBloco {
+  margin-bottom: 24px;
+}
+
+.categoriaLabel {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  opacity: 0.5;
+  margin-bottom: 8px;
+  text-transform: uppercase;
+}
+
+/* ── Pacote Card ── */
+.pacoteCard {
+  margin-bottom: 8px;
+  padding: 0;
+}
+
+.pacoteHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px;
+  cursor: pointer;
+}
+
+.pacoteNome {
+  font-weight: 700;
+}
+
+.pacoteInfo {
+  font-size: 13px;
+  opacity: 0.6;
+}
+
+.pacoteAcoes {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.pacoteChevron {
+  opacity: 0.4;
+}
+
+/* ── Detalhe Pavimentos ── */
+.pacoteDetalhe {
+  border-top: 1px solid var(--border);
+  padding: 16px;
+}
+
+.tabela {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.tabelaHead {
+  opacity: 0.5;
+  text-transform: uppercase;
+  font-size: 11px;
+}
+
+.th {
+  text-align: left;
+  padding-bottom: 8px;
+}
+
+.tabelaRow {
+  border-top: 1px solid var(--border);
+}
+
+.td {
+  padding: 10px 0;
+}
+
+.tabelaTotal {
+  font-weight: 700;
+}
+
+/* ── Modal ── */
+.modal {
+  max-width: 500px;
+  width: 90%;
+}
+
+.select {
+  width: 100%;
+  padding: 8px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  font-family: inherit;
+}
+
+/* ── Pavimentos no modal ── */
+.pavRow {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.pavNome {
+  flex: 2;
+}
+
+.pavValor {
+  flex: 1;
+}
+
+.btnAddPav {
+  font-size: 12px;
+  margin-top: 4px;
+}

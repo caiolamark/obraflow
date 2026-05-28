@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from 'react'
 import { useApp } from '../context/AppContext'
 import { supabase } from '../lib/supabase'
+import styles from './Obras.module.css'
 
 const OBRA_VAZIA = { nome: '', orcamento: '', inicio: '', fim: '', prazo_meses: '', pavimentos: '' }
 
@@ -137,11 +138,9 @@ export function Obras({ onNav }) {
 
   return (
     <div>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '28px' }}>
+      <div className={styles.pageHead}>
         <div>
-          <div className="pg-title" style={{ fontSize: '2rem', fontWeight: 800, textTransform: 'uppercase' }}>
-            OBRAS
-          </div>
+          <div className={`pg-title ${styles.titulo}`}>OBRAS</div>
           <div className="pg-sub">
             {obras.length === 0 ? 'Nenhuma obra cadastrada'
               : `${obras.length} obra${obras.length > 1 ? 's' : ''} cadastrada${obras.length > 1 ? 's' : ''}`}
@@ -154,90 +153,57 @@ export function Obras({ onNav }) {
         <div className="empty-state">
           <div className="empty-ico">🏗</div>
           <div>Nenhuma obra cadastrada</div>
-          <div style={{ fontSize: '0.85rem', opacity: 0.6 }}>Clique em "+ Nova Obra" para começar</div>
+          <div className={styles.emptyHint}>Clique em "+ Nova Obra" para começar</div>
         </div>
       ) : (
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))', gap: '20px' }}>
+        <div className={styles.grid}>
           {obras.map(obra => {
             const cor = corObra(obra.nome)
             return (
-              <div key={obra.id} style={{
-                borderRadius: '14px', overflow: 'hidden',
-                background: 'var(--surface2)', border: '1px solid var(--border)',
-                transition: 'transform 0.15s, box-shadow 0.15s',
-              }}
+              <div key={obra.id} className={styles.card}
                 onMouseEnter={e => e.currentTarget.style.transform = 'translateY(-3px)'}
                 onMouseLeave={e => e.currentTarget.style.transform = 'translateY(0)'}
               >
-                {/* Topo: logo em destaque */}
-                <div style={{
-                  padding: '28px 20px 20px',
-                  background: 'var(--surface2)',
-                  display: 'flex', alignItems: 'center', gap: '18px',
-                  borderBottom: `3px solid ${cor}`,
-                  position: 'relative'
-                }}>
-                  {/* Logo grande */}
-                  <div style={{
-                    width: '80px', height: '80px', borderRadius: '14px',
-                    border: `2px solid ${cor}`,
-                    background: 'var(--surface)',
-                    overflow: 'hidden', flexShrink: 0,
-                    display: 'flex', alignItems: 'center', justifyContent: 'center',
-                    boxShadow: `0 4px 16px ${cor}44`
-                  }}>
+                {/* Topo */}
+                <div className={styles.cardTopo} style={{ borderBottom: `3px solid ${cor}` }}>
+                  <div className={styles.logoWrap} style={{ border: `2px solid ${cor}`, boxShadow: `0 4px 16px ${cor}44` }}>
                     {logos[obra.id] ? (
-                      <img src={logos[obra.id]} alt="logo" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                      <img src={logos[obra.id]} alt="logo" className={styles.logoImg} />
                     ) : (
-                      <div style={{
-                        fontFamily: 'Bebas Neue, sans-serif', fontSize: '32px',
-                        color: cor, letterSpacing: '2px'
-                      }}>
+                      <div className={styles.logoFallback} style={{ color: cor }}>
                         {obra.nome.substring(0, 2).toUpperCase()}
                       </div>
                     )}
                   </div>
 
-                  {/* Nome e badges */}
-                  <div style={{ flex: 1, minWidth: 0 }}>
-                    <h3 style={{ margin: '0 0 6px', fontSize: '17px', fontWeight: 700, textTransform: 'uppercase' }}>
-                      {obra.nome.toUpperCase()}
-                    </h3>
-                    <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
-                      <span style={{
-                        background: `${cor}22`, color: cor,
-                        borderRadius: '20px', padding: '2px 10px',
-                        fontSize: '10px', fontWeight: 700, letterSpacing: '0.5px'
-                      }}>● EM ANDAMENTO</span>
-                      <span style={{
-                        background: 'var(--surface)', color: 'var(--muted)',
-                        borderRadius: '20px', padding: '2px 10px', fontSize: '10px'
-                      }}>
+                  <div className={styles.cardInfo}>
+                    <h3 className={styles.cardNome}>{obra.nome.toUpperCase()}</h3>
+                    <div className={styles.badges}>
+                      <span className={styles.badgeStatus} style={{ background: `${cor}22`, color: cor }}>
+                        ● EM ANDAMENTO
+                      </span>
+                      <span className={styles.badgeMedicoes}>
                         📋 {medicoes[obra.id] || 0} medição{(medicoes[obra.id] || 0) !== 1 ? 'ões' : ''}
                       </span>
                     </div>
                   </div>
 
-                  {/* Botão editar no canto */}
-                  <button
-                    className="btn btn-ghost btn-sm"
-                    style={{ position: 'absolute', top: '12px', right: '12px', fontSize: '12px' }}
-                    onClick={e => abrirModalEditar(obra, e)}
-                  >✏️ Editar</button>
+                  <button className={`btn btn-ghost btn-sm ${styles.btnEditar}`}
+                    onClick={e => abrirModalEditar(obra, e)}>
+                    ✏️ Editar
+                  </button>
                 </div>
 
                 {/* Corpo */}
-                <div style={{ padding: '16px' }}>
+                <div className={styles.cardCorpo}>
                   {obra.orcamento > 0 && (
-                    <div style={{ background: 'var(--surface)', borderRadius: '8px', padding: '10px 14px', marginBottom: '12px' }}>
-                      <div style={{ fontSize: '10px', color: 'var(--muted)', textTransform: 'uppercase', letterSpacing: '0.5px', marginBottom: '2px' }}>
-                        Orçamento Base
-                      </div>
-                      <div style={{ fontWeight: 700, color: cor, fontSize: '18px' }}>{fmt(obra.orcamento)}</div>
+                    <div className={styles.orcamentoBox}>
+                      <div className={styles.orcamentoLabel}>Orçamento Base</div>
+                      <div className={styles.orcamentoValor} style={{ color: cor }}>{fmt(obra.orcamento)}</div>
                     </div>
                   )}
 
-                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px', marginBottom: '14px' }}>
+                  <div className={styles.infoGrid}>
                     {[
                       { label: 'Início',     valor: fmtMes(obra.inicio) },
                       { label: 'Fim',        valor: fmtMes(obra.fim) },
@@ -245,17 +211,16 @@ export function Obras({ onNav }) {
                       { label: 'Pavimentos', valor: obra.pavimentos   ? `${obra.pavimentos} pav.`  : '—' },
                     ].map(({ label, valor }) => (
                       <div key={label}>
-                        <div style={{ fontSize: '9px', color: 'var(--muted)', letterSpacing: '0.8px', textTransform: 'uppercase' }}>{label}</div>
-                        <div style={{ fontSize: '13px', fontWeight: 600, color: 'var(--text)', marginTop: '2px' }}>{valor}</div>
+                        <div className={styles.infoLabel}>{label}</div>
+                        <div className={styles.infoValor}>{valor}</div>
                       </div>
                     ))}
                   </div>
 
-                  <button
-                    className="btn btn-primary"
-                    style={{ width: '100%' }}
-                    onClick={() => { setObraAtiva(obra); onNav('detalhe') }}
-                  >Abrir obra →</button>
+                  <button className={`btn btn-primary ${styles.btnAbrir}`}
+                    onClick={() => { setObraAtiva(obra); onNav('detalhe') }}>
+                    Abrir obra →
+                  </button>
                 </div>
               </div>
             )
@@ -266,35 +231,28 @@ export function Obras({ onNav }) {
       {/* Modal */}
       {modalAberto && (
         <div className="modal-bg" onClick={() => setModalAberto(false)}>
-          <div className="modal" onClick={e => e.stopPropagation()} style={{ maxWidth: '460px', width: '100%' }}>
-            <h3 style={{ marginBottom: '20px' }}>{obraEditando ? 'Editar Obra' : 'Nova Obra'}</h3>
+          <div className={`modal ${styles.modal}`} onClick={e => e.stopPropagation()}>
+            <h3 className={styles.modalTitulo}>{obraEditando ? 'Editar Obra' : 'Nova Obra'}</h3>
 
             {obraEditando && (
-              <div style={{ display: 'flex', alignItems: 'center', gap: '16px', marginBottom: '20px', padding: '14px', background: 'var(--surface)', borderRadius: '10px' }}>
-                <div style={{
-                  width: '64px', height: '64px', borderRadius: '10px',
-                  border: '2px solid var(--border)', overflow: 'hidden',
-                  display: 'flex', alignItems: 'center', justifyContent: 'center',
-                  background: 'var(--surface2)', flexShrink: 0
-                }}>
+              <div className={styles.logoEditorWrap}>
+                <div className={styles.logoEditorPreview}>
                   {uploadando ? (
-                    <span style={{ fontSize: '10px', color: 'var(--muted)' }}>...</span>
+                    <span className={styles.uploadando}>...</span>
                   ) : logoAtual ? (
-                    <img src={logoAtual} alt="logo" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                    <img src={logoAtual} alt="logo" className={styles.logoImg} />
                   ) : (
-                    <span style={{ fontSize: '24px', color: 'var(--muted)' }}>🏗</span>
+                    <span className={styles.logoPlaceholder}>🏗</span>
                   )}
                 </div>
                 <div>
-                  <div style={{ fontSize: '12px', fontWeight: 600, marginBottom: '6px' }}>Logo da Obra</div>
-                  <button
-                    className="btn btn-ghost btn-sm"
+                  <div className={styles.logoEditorLabel}>Logo da Obra</div>
+                  <button className="btn btn-ghost btn-sm"
                     onClick={() => fileRef.current?.click()}
-                    disabled={uploadando}
-                  >
+                    disabled={uploadando}>
                     {uploadando ? 'Enviando...' : logoAtual ? '✏️ Trocar logo' : '📷 Adicionar logo'}
                   </button>
-                  <input ref={fileRef} type="file" accept="image/*" style={{ display: 'none' }}
+                  <input ref={fileRef} type="file" accept="image/*" className={styles.inputFile}
                     onChange={e => { if (e.target.files[0]) uploadLogo(e.target.files[0]) }} />
                 </div>
               </div>
@@ -322,7 +280,7 @@ export function Obras({ onNav }) {
               <div className="fg" style={{ margin: 0 }}>
                 <label>Prazo (meses)</label>
                 <input type="number" value={form.prazo_meses} readOnly
-                  style={{ opacity: 0.5, cursor: 'not-allowed' }}
+                  className={styles.inputReadOnly}
                   placeholder="Calculado automaticamente" />
               </div>
               <div className="fg" style={{ margin: 0 }}>

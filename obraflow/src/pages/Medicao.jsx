@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import { useApp } from '../context/AppContext'
 import { supabase } from '../lib/supabase'
+import styles from './Medicao.module.css'
 
 const CATEGORIAS = ['Diretos Civil', 'Diretos Instalações', 'Indiretos']
 
@@ -117,58 +118,45 @@ export function Medicao({ onNav }) {
   const steps = ['Obra & Mês', 'Pacotes', 'Percentuais', 'Resultado']
 
   if (!obraAtiva) return (
-    <div style={{ padding: '40px', textAlign: 'center' }}>
-      <div style={{ fontSize: '48px', marginBottom: '16px' }}>🏗</div>
-      <div style={{ fontSize: '16px', fontWeight: 600, marginBottom: '8px', color: 'var(--text)' }}>
-        Nenhuma obra selecionada
-      </div>
-      <div style={{ fontSize: '13px', color: 'var(--muted)', marginBottom: '24px' }}>
+    <div className={styles.emptyWrap}>
+      <div className={styles.emptyIco}>🏗</div>
+      <div className={styles.emptyTitulo}>Nenhuma obra selecionada</div>
+      <div className={styles.emptyDesc}>
         Vá até a aba Obras, abra a obra desejada e volte aqui para medir.
       </div>
-      <button className="btn btn-primary" onClick={() => onNav('obras')}>
-        → Ir para Obras
-      </button>
+      <button className="btn btn-primary" onClick={() => onNav('obras')}>→ Ir para Obras</button>
     </div>
   )
 
   return (
     <div>
       {salvando && (
-        <div style={{position:'fixed',inset:0,background:'rgba(26,24,20,.6)',zIndex:300,display:'flex',alignItems:'center',justifyContent:'center',backdropFilter:'blur(3px)'}}>
-          <div style={{background:'var(--surface,#fff)',border:'1px solid var(--border)',borderRadius:'8px',padding:'32px 48px',display:'flex',flexDirection:'column',alignItems:'center',gap:'12px'}}>
-            <div style={{fontSize:'24px'}}>⏳</div>
-            <div style={{fontSize:'13px',fontWeight:600,fontFamily:'IBM Plex Mono,monospace'}}>Salvando medição...</div>
+        <div className={styles.salvandoOverlay}>
+          <div className={styles.salvandoBox}>
+            <div className={styles.salvandoIco}>⏳</div>
+            <div className={styles.salvandoTexto}>Salvando medição...</div>
           </div>
         </div>
       )}
 
       <div className="pg-head">
-        <div>
-          <div className="pg-title" style={{ fontSize: '2rem', fontWeight: 800, textTransform: 'uppercase' }}>
-            NOVA MEDIÇÃO
-          </div>
-        </div>
+        <div className={`pg-title ${styles.titulo}`}>NOVA MEDIÇÃO</div>
       </div>
 
       {/* Banner da obra ativa */}
-      <div style={{
-        background: 'var(--surface2)', borderRadius: '10px',
-        padding: '12px 20px', marginBottom: '20px',
-        display: 'flex', alignItems: 'center', gap: '12px',
-        border: '1px solid var(--border)'
-      }}>
-        <div style={{ width: '10px', height: '10px', borderRadius: '50%', background: 'var(--accent)', flexShrink: 0 }} />
+      <div className={styles.banner}>
+        <div className={styles.bannerDot} />
         <div>
-          <div style={{ fontSize: '10px', color: 'var(--muted)', letterSpacing: '1px' }}>OBRA SELECIONADA</div>
-          <div style={{ fontSize: '15px', fontWeight: 700, color: 'var(--text)' }}>{obraAtiva.nome.toUpperCase()}</div>
+          <div className={styles.bannerLabel}>OBRA SELECIONADA</div>
+          <div className={styles.bannerNome}>{obraAtiva.nome.toUpperCase()}</div>
         </div>
         {obraAtiva.orcamento > 0 && (
-          <div style={{ marginLeft: 'auto', textAlign: 'right' }}>
-            <div style={{ fontSize: '10px', color: 'var(--muted)', letterSpacing: '1px' }}>ORÇAMENTO</div>
-            <div style={{ fontSize: '14px', fontWeight: 700, color: 'var(--accent)' }}>{fmt(obraAtiva.orcamento)}</div>
+          <div className={styles.bannerOrcamento}>
+            <div className={styles.bannerLabel}>ORÇAMENTO</div>
+            <div className={styles.bannerValor}>{fmt(obraAtiva.orcamento)}</div>
           </div>
         )}
-        <button className="btn btn-ghost btn-sm" onClick={() => onNav('obras')} style={{ marginLeft: '8px', fontSize: '11px' }}>
+        <button className={`btn btn-ghost btn-sm ${styles.bannerBtn}`} onClick={() => onNav('obras')}>
           Trocar obra
         </button>
       </div>
@@ -186,12 +174,12 @@ export function Medicao({ onNav }) {
       {step === 1 && (
         <div>
           <div className="card">
-            <div className="fg" style={{margin:0}}>
+            <div className={`fg ${styles.fgNoMargin}`}>
               <label>Mês de Referência</label>
               <input type="month" value={mes} onChange={e => setMes(e.target.value)} />
             </div>
           </div>
-          <div style={{display:'flex',justifyContent:'flex-end',marginTop:'14px'}}>
+          <div className={styles.navDir}>
             <button className="btn btn-primary" onClick={() => setStep(2)}>Próximo →</button>
           </div>
         </div>
@@ -201,15 +189,15 @@ export function Medicao({ onNav }) {
       {step === 2 && (
         <div>
           <div className="card">
-            <div style={{fontSize:'12px',color:'var(--muted)',marginBottom:'10px'}}>Selecione os pacotes que serão medidos neste mês:</div>
+            <div className={styles.step2Hint}>Selecione os pacotes que serão medidos neste mês:</div>
             <div className="pac-select-grid">
               {CATEGORIAS.map(cat => {
                 const lista = pacotes.filter(p => p.categoria === cat)
                 if (!lista.length) return null
                 return (
-                  <div key={cat} style={{gridColumn:'1/-1'}}>
+                  <div key={cat} className={styles.catBloco}>
                     <div className="sec-label">{cat}</div>
-                    <div className="pac-select-grid" style={{marginTop:0}}>
+                    <div className="pac-select-grid">
                       {lista.map(p => {
                         const sel = selecionados.includes(p.id)
                         const total = (p.pavimentos||[]).reduce((s,v) => s+(v.valor||0), 0)
@@ -231,7 +219,7 @@ export function Medicao({ onNav }) {
               })}
             </div>
           </div>
-          <div style={{display:'flex',justifyContent:'space-between',marginTop:'14px'}}>
+          <div className={styles.navEntre}>
             <button className="btn btn-ghost" onClick={() => setStep(1)}>← Voltar</button>
             <button className="btn btn-primary" onClick={irStep3}>Próximo →</button>
           </div>
@@ -254,7 +242,7 @@ export function Medicao({ onNav }) {
                       <div key={pac.id} className="med-pacote">
                         <div className="med-pacote-head">
                           <h4>{pac.nome}</h4>
-                          <span style={{fontSize:'11px',color:'var(--muted)'}}>{fmt(total)}</span>
+                          <span className={styles.pacoteTotal}>{fmt(total)}</span>
                         </div>
                         <div>
                           {(pac.pavimentos||[]).map(pv => {
@@ -276,7 +264,7 @@ export function Medicao({ onNav }) {
                                   <span>%</span>
                                 </div>
                                 <div className="med-pav-acum">{ant > 0 ? `ant: ${ant.toFixed(1)}%` : ''}</div>
-                                <div className="med-pav-val" style={{marginLeft:'auto',fontSize:'12px',color:'var(--accent2)',fontWeight:600,width:'110px',textAlign:'right',flexShrink:0}}>
+                                <div className={styles.pavVal}>
                                   {pct > 0 ? fmt(val) : '—'}
                                 </div>
                               </div>
@@ -290,7 +278,7 @@ export function Medicao({ onNav }) {
               )
             })}
           </div>
-          <div style={{display:'flex',justifyContent:'space-between',marginTop:'14px'}}>
+          <div className={styles.navEntre}>
             <button className="btn btn-ghost" onClick={() => setStep(2)}>← Voltar</button>
             <button className="btn btn-primary" onClick={() => setStep(4)}>Calcular →</button>
           </div>
@@ -318,35 +306,33 @@ export function Medicao({ onNav }) {
                   <div className="rl">Acumulado após medição</div>
                 </div>
               </div>
-              <table style={{width:'100%',borderCollapse:'collapse'}}>
+              <table className={styles.resultadoTable}>
                 <thead>
                   <tr>
                     {['Categoria','Medido R$','% da categ.'].map(h => (
-                      <th key={h} style={{color:'#6b6660',fontSize:'10px',textTransform:'uppercase',letterSpacing:'.5px',padding:'6px 0',borderBottom:'1px solid #333',textAlign:'left'}}>{h}</th>
+                      <th key={h} className={styles.resultadoTh}>{h}</th>
                     ))}
                   </tr>
                 </thead>
-                <tbody style={{color:'#ccc'}}>
+                <tbody className={styles.resultadoTbody}>
                   {Object.entries(catMap).map(([c, v]) => (
                     <tr key={c}>
-                      <td style={{padding:'7px 0'}}>{c}</td>
-                      <td>{fmt(v.val)}</td>
-                      <td>{v.orc ? (v.val/v.orc*100).toFixed(2)+'%' : '—'}</td>
+                      <td className={styles.resultadoTd}>{c}</td>
+                      <td className={styles.resultadoTd}>{fmt(v.val)}</td>
+                      <td className={styles.resultadoTd}>{v.orc ? (v.val/v.orc*100).toFixed(2)+'%' : '—'}</td>
                     </tr>
                   ))}
                   <tr>
-                    <td style={{paddingTop:'12px',fontWeight:700,color:'#fff',fontSize:'14px'}}>TOTAL</td>
-                    <td style={{paddingTop:'12px',fontWeight:700,color:'#f0b429'}}>{fmt(totalMes)}</td>
-                    <td style={{paddingTop:'12px',fontWeight:700,color:'#f0b429'}}>{pctMes.toFixed(2)}%</td>
+                    <td className={styles.totalLabel}>TOTAL</td>
+                    <td className={styles.totalValor}>{fmt(totalMes)}</td>
+                    <td className={styles.totalValor}>{pctMes.toFixed(2)}%</td>
                   </tr>
                 </tbody>
               </table>
             </div>
 
             <div className="card">
-              <div style={{fontSize:'10px',textTransform:'uppercase',letterSpacing:'.5px',marginBottom:'12px',color:'var(--muted)'}}>
-                Detalhe por pacote / pavimento
-              </div>
+              <div className={styles.detalheLabel}>Detalhe por pacote / pavimento</div>
               <table>
                 <thead>
                   <tr>
@@ -366,7 +352,7 @@ export function Medicao({ onNav }) {
               </table>
             </div>
 
-            <div style={{display:'flex',justifyContent:'space-between',marginTop:'14px'}}>
+            <div className={styles.navEntre}>
               <button className="btn btn-ghost" onClick={() => setStep(3)}>← Corrigir</button>
               <button className="btn btn-success" onClick={salvarMedicao}>✓ Salvar Medição</button>
             </div>
