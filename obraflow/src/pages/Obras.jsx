@@ -5,8 +5,25 @@ import styles from './Obras.module.css'
 
 const OBRA_VAZIA = { nome: '', orcamento: '', inicio: '', fim: '', prazo_meses: '', pavimentos: '' }
 
+// Formata valor do banco para exibição (banco está em centavos)
 function fmt(v) {
   return Number(v || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })
+}
+
+// Formata valor para input de moeda (NÃO divide por 100)
+function fmtInput(valor) {
+  if (!valor) return ''
+  const num = typeof valor === 'string' ? valor.replace(/\D/g, '') : valor.toString().replace(/\D/g, '')
+  if (!num) return ''
+  const valorNum = Number(num)
+  return valorNum.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })
+}
+
+// Converte valor formatado para número (multiplica por 100 para salvar em centavos)
+function parseValor(valor) {
+  if (!valor) return 0
+  const numeros = valor.replace(/\D/g, '')
+  return Number(numeros)
 }
 
 function corObra(nome) {
@@ -40,6 +57,13 @@ export function Obras({ onNav }) {
   const [medicoes, setMedicoes] = useState({})
   const [uploadando, setUploadando] = useState(false)
   const fileRef = useRef(null)
+
+  // EAPs e Pavimentos
+  const [eaps, setEaps] = useState([])
+  const [pavimentosList, setPavimentosList] = useState([])
+  const [novaEap, setNovaEap] = useState('')
+  const [novoPavimento, setNovoPavimento] = useState('')
+  const [valorNovaEap, setValorNovaEap] = useState('')
 
   useEffect(() => { carregarObras() }, [])
 
@@ -92,23 +116,51 @@ export function Obras({ onNav }) {
     })
   }
 
+  // Handler para input de moeda do orçamento
+  function handleOrcamentoChange(e) {
+    const valorFormatado = fmtInput(e.target.value)
+    setForm(prev => ({ ...prev, orcamento: valorFormatado }))
+  }
+
   function abrirModalNova() {
     setObraEditando(null)
     setForm(OBRA_VAZIA)
+    setEaps([])
+    setPavimentosList([])
+    setNovaEap('')
+    setNovoPavimento('')
+    setValorNovaEap('')
     setModalAberto(true)
   }
 
-  function abrirModalEditar(obra, e) {
+  async function abrirModalEditar(obra, e) {
     e.stopPropagation()
     setObraEditando(obra)
     setForm({
       nome:        obra.nome        || '',
-      orcamento:   obra.orcamento   || '',
+      orcamento:   fmt(obra.orcamento),
       inicio:      obra.inicio      || '',
       fim:         obra.fim         || '',
       prazo_meses: obra.prazo_meses || '',
       pavimentos:  obra.pavimentos  || '',
     })
+    setNovaEap('')
+    setNovoPavimento('')
+    setValorNovaEap('')
+
+    const { data: eapsData } = await supabase
+      .from('obra_eaps')
+      .select('*')
+      .eq('obra_id', obra.id)
+      .order('ordem')
+    const { data: pavsData } = await supabase
+      .from('obra_pavimentos')
+      .select('*')
+      .eq('obra_id', obra.id)
+      .order('ordem')
+    setEaps(eapsData || [])
+    setPavimentosList(pavsData || [])
+
     setModalAberto(true)
   }
 
@@ -116,7 +168,7 @@ export function Obras({ onNav }) {
     if (!form.nome) return
     const payload = {
       nome:        form.nome,
-      orcamento:   form.orcamento,
+      orcamento:   parseValor(form.orcamento),
       inicio:      form.inicio,
       fim:         form.fim,
       prazo_meses: form.prazo_meses ? Number(form.prazo_meses) : null,
@@ -132,6 +184,78 @@ export function Obras({ onNav }) {
       if (data) setObras([...obras, data[0]])
     }
     setModalAberto(false)
+  }
+
+  // ── EAPs ──
+  async function adicionarEap() {
+    if (!novaEap.trim() || !obraEditando) return
+    const ordem = eaps.length + 1
+    const valorNumerico = parseValor(valorNovaEap)
+    const { data, error } = await supabase
+      .from('obra_eaps')
+      .insert([{ 
+        obra_id: obraEditando.id, 
+        nome: novaEap.trim(), 
+        ordem,
+        valor: valorNumerico
+      }])
+      .select()
+    if (error) { alert('Erro: ' + error.message); return }
+    setEaps(prev => [...prev, data[0]])
+    setNovaEap('')
+    setValorNovaEap('')
+  }
+
+  async function removerEap(id) {
+    await supabase.from('obra_eaps').delete().eq('id', id)
+    setEaps(prev => prev.filter(e => e.id !== id))
+  }
+
+  async function atualizarValorEap(id, valorFormatado) {
+    const valorNumerico = parseValor(valorFormatado)
+    const { error } = await supabase
+      .from('obra_eaps')
+      .update({ valor: valorNumerico })
+      .eq('id', id)
+    
+    if (error) {
+      alert('Erro ao atualizar valor: ' + error.message)
+      return
+    }
+    
+    setEaps(prev => prev.map(e => e.id === id ? { ...e, valor: valorNumerico } : e))
+  }
+
+  function handleValorEapChange(e, id = null) {
+    const valorFormatado = fmtInput(e.target.value)
+    if (id) {
+      atualizarValorEap(id, valorFormatado)
+    } else {
+      setValorNovaEap(valorFormatado)
+    }
+  }
+
+  function getValorEapFormatado(valor) {
+    if (!valor && valor !== 0) return ''
+    return Number(valor).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })
+  }
+
+  // ── Pavimentos ──
+  async function adicionarPavimento() {
+    if (!novoPavimento.trim() || !obraEditando) return
+    const ordem = pavimentosList.length + 1
+    const { data, error } = await supabase
+      .from('obra_pavimentos')
+      .insert([{ obra_id: obraEditando.id, nome: novoPavimento.trim(), ordem }])
+      .select()
+    if (error) { alert('Erro: ' + error.message); return }
+    setPavimentosList(prev => [...prev, data[0]])
+    setNovoPavimento('')
+  }
+
+  async function removerPavimento(id) {
+    await supabase.from('obra_pavimentos').delete().eq('id', id)
+    setPavimentosList(prev => prev.filter(p => p.id !== id))
   }
 
   const logoAtual = obraEditando ? logos[obraEditando.id] : null
@@ -164,7 +288,6 @@ export function Obras({ onNav }) {
                 onMouseEnter={e => e.currentTarget.style.transform = 'translateY(-3px)'}
                 onMouseLeave={e => e.currentTarget.style.transform = 'translateY(0)'}
               >
-                {/* Topo */}
                 <div className={styles.cardTopo} style={{ borderBottom: `3px solid ${cor}` }}>
                   <div className={styles.logoWrap} style={{ border: `2px solid ${cor}`, boxShadow: `0 4px 16px ${cor}44` }}>
                     {logos[obra.id] ? (
@@ -194,7 +317,6 @@ export function Obras({ onNav }) {
                   </button>
                 </div>
 
-                {/* Corpo */}
                 <div className={styles.cardCorpo}>
                   {obra.orcamento > 0 && (
                     <div className={styles.orcamentoBox}>
@@ -228,7 +350,6 @@ export function Obras({ onNav }) {
         </div>
       )}
 
-      {/* Modal */}
       {modalAberto && (
         <div className="modal-bg" onClick={() => setModalAberto(false)}>
           <div className={`modal ${styles.modal}`} onClick={e => e.stopPropagation()}>
@@ -264,7 +385,12 @@ export function Obras({ onNav }) {
             </div>
             <div className="fg">
               <label>Orçamento Base (R$)</label>
-              <input type="number" value={form.orcamento} onChange={e => setFormField('orcamento', e.target.value)} placeholder="0,00" />
+              <input 
+                type="text" 
+                value={form.orcamento} 
+                onChange={handleOrcamentoChange} 
+                placeholder="R$ 0,00" 
+              />
             </div>
             <div className="form-row">
               <div className="fg" style={{ margin: 0 }}>
@@ -288,6 +414,75 @@ export function Obras({ onNav }) {
                 <input type="number" value={form.pavimentos} onChange={e => setFormField('pavimentos', e.target.value)} placeholder="Ex: 4" />
               </div>
             </div>
+
+            {obraEditando && (
+              <div className={styles.eapPavRow}>
+                <div className={styles.listaBox}>
+                  <div className={styles.listaBoxTitulo}>EAPs</div>
+                  <div className={styles.listaScroll}>
+                    {eaps.length === 0 && (
+                      <div className={styles.listaVazia}>Nenhuma EAP cadastrada</div>
+                    )}
+                    {eaps.map(e => (
+                      <div key={e.id} className={styles.listaItem}>
+                        <span className={styles.listaItemNome}>{e.nome}</span>
+                        <input
+                          type="text"
+                          value={getValorEapFormatado(e.valor)}
+                          onChange={(ev) => handleValorEapChange(ev, e.id)}
+                          placeholder="R$ 0,00"
+                          className={styles.listaInputValor}
+                        />
+                        <button className={styles.btnRemover} onClick={() => removerEap(e.id)}>×</button>
+                      </div>
+                    ))}
+                  </div>
+                  <div className={styles.listaAdd}>
+                    <input
+                      value={novaEap}
+                      onChange={ev => setNovaEap(ev.target.value)}
+                      onKeyDown={ev => ev.key === 'Enter' && adicionarEap()}
+                      placeholder="Nova EAP..."
+                      className={styles.listaInput}
+                    />
+                    <input
+                      type="text"
+                      value={valorNovaEap}
+                      onChange={(ev) => handleValorEapChange(ev)}
+                      onKeyDown={ev => ev.key === 'Enter' && adicionarEap()}
+                      placeholder="R$ 0,00"
+                      className={styles.listaInputValor}
+                    />
+                    <button className={`btn btn-primary btn-sm ${styles.btnAdd}`} onClick={adicionarEap}>+</button>
+                  </div>
+                </div>
+
+                <div className={styles.listaBox}>
+                  <div className={styles.listaBoxTitulo}>Pavimentos</div>
+                  <div className={styles.listaScroll}>
+                    {pavimentosList.length === 0 && (
+                      <div className={styles.listaVazia}>Nenhum pavimento cadastrado</div>
+                    )}
+                    {pavimentosList.map(p => (
+                      <div key={p.id} className={styles.listaItem}>
+                        <span className={styles.listaItemNome}>{p.nome}</span>
+                        <button className={styles.btnRemover} onClick={() => removerPavimento(p.id)}>×</button>
+                      </div>
+                    ))}
+                  </div>
+                  <div className={styles.listaAdd}>
+                    <input
+                      value={novoPavimento}
+                      onChange={ev => setNovoPavimento(ev.target.value)}
+                      onKeyDown={ev => ev.key === 'Enter' && adicionarPavimento()}
+                      placeholder="Novo pavimento..."
+                      className={styles.listaInput}
+                    />
+                    <button className={`btn btn-primary btn-sm ${styles.btnAdd}`} onClick={adicionarPavimento}>+</button>
+                  </div>
+                </div>
+              </div>
+            )}
 
             <div className="modal-foot">
               <button className="btn btn-ghost" onClick={() => setModalAberto(false)}>Cancelar</button>

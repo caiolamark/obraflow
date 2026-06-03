@@ -4,7 +4,8 @@ import {
   ClipboardList,
   CalendarDays,
   BarChart3,
-  TrendingUp
+  TrendingUp,
+  GanttChartSquare
 } from 'lucide-react'
 
 export function Sidebar({ activePage, onNav }) {
@@ -30,10 +31,15 @@ export function Sidebar({ activePage, onNav }) {
       label: 'Comparativo'
     },
     {
+      id: 'planejamento',
+      icon: <GanttChartSquare size={20} color="#39b54a" />,
+      label: 'Planejamento'
+    },
+    {
       id: 'resumo',
       icon: <TrendingUp size={20} color="#39b54a" />,
       label: 'Resumo de Obra'
-    },
+    }
   ]
 
   return (

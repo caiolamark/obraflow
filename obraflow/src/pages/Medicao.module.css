@@ -1,202 +1,400 @@
-/* ── Empty state ── */
-.emptyWrap {
-  padding: 40px;
+/* ── Barra de Resumo da Medição ── */
+.medicaoResumo {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin-bottom: 20px;
+  padding: 16px;
+  background: linear-gradient(135deg, var(--surface2) 0%, var(--surface) 100%);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+}
+
+.resumoItem {
   text-align: center;
+  padding: 8px;
 }
 
-.emptyIco {
-  font-size: 48px;
-  margin-bottom: 16px;
-}
-
-.emptyTitulo {
-  font-size: 16px;
-  font-weight: 600;
-  margin-bottom: 8px;
-  color: var(--text);
-}
-
-.emptyDesc {
-  font-size: 13px;
+.resumoLabel {
+  font-size: 0.75rem;
   color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-bottom: 4px;
+}
+
+.resumoValor {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--accent2);
+}
+
+/* ── Categoria de Medição ── */
+.categoriaMedicao {
   margin-bottom: 24px;
 }
 
-/* ── Overlay de salvando ── */
-.salvandoOverlay {
-  position: fixed;
-  inset: 0;
-  background: rgba(26, 24, 20, 0.6);
-  z-index: 300;
+.categoriaMedicaoHeader {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 16px;
+  background: var(--surface2);
+  border-left: 4px solid var(--accent2);
+  border-radius: 0 var(--r) var(--r) 0;
+  margin-bottom: 12px;
+}
+
+.categoriaMedicaoIcon {
+  font-size: 1.2rem;
+}
+
+.categoriaMedicaoNome {
+  font-size: 0.9rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  flex: 1;
+}
+
+.categoriaMedicaoCount {
+  font-size: 0.8rem;
+  color: var(--muted);
+  background: var(--surface);
+  padding: 4px 10px;
+  border-radius: 12px;
+}
+
+/* ── Card do Pacote ── */
+.pacoteMedicaoCard {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  margin-bottom: 12px;
+  overflow: hidden;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+}
+
+.pacoteMedicaoHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 14px 16px;
+  background: linear-gradient(to right, var(--surface2), var(--surface));
+  border-bottom: 1px solid var(--border);
+}
+
+.pacoteMedicaoInfo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.pacoteMedicaoNome {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.pacoteMedicaoTotal {
+  font-size: 0.85rem;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.pacoteMedicaoProgresso {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--surface);
+  padding: 6px 12px;
+  border-radius: 20px;
+  border: 1px solid var(--border);
+}
+
+.pacoteMedicaoMedido {
+  font-weight: 700;
+  color: var(--accent2);
+  font-size: 0.85rem;
+}
+
+.pacoteMedicaoPct {
+  font-size: 0.75rem;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+/* ── Lista de Pavimentos ── */
+.pavimentosLista {
+  padding: 8px;
+}
+
+.pavimentoItem {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  margin-bottom: 8px;
+  transition: all 0.2s ease;
+}
+
+.pavimentoItem:hover {
+  border-color: var(--accent2);
+  transform: translateY(-1px);
+  box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+}
+
+.pavimentoPreenchido {
+  border-left: 3px solid var(--accent2);
+  background: linear-gradient(to right, rgba(34, 197, 94, 0.05), var(--surface2));
+}
+
+.pavimentoLinhaPrincipal {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+}
+
+.pavimentoEsquerda {
+  flex: 1;
+  min-width: 0;
+}
+
+.pavimentoNomeWrapper {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.pavimentoNome {
+  font-weight: 600;
+  font-size: 0.9rem;
+  color: var(--ink);
+}
+
+.badgeComposicao {
+  font-size: 0.8rem;
+  cursor: help;
+}
+
+.pavimentoValores {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.valorOrcado {
+  font-size: 0.85rem;
+  color: var(--muted);
+  font-weight: 500;
+}
+
+.valorAcumulado {
+  font-size: 0.75rem;
+  color: #f59e0b;
+  background: rgba(245, 158, 11, 0.1);
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-weight: 600;
+}
+
+/* ── Lado Direito (Inputs) ── */
+.pavimentoDireita {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-shrink: 0;
+}
+
+.inputWrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.inputPercentual {
+  width: 80px;
+  padding: 10px 40px 10px 12px;
+  border: 2px solid var(--border);
+  border-radius: 8px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  text-align: right;
+  transition: all 0.2s;
+  background: var(--surface);
+}
+
+.inputPercentual:focus {
+  outline: none;
+  border-color: var(--accent2);
+  box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.1);
+}
+
+.inputComValor {
+  border-color: var(--accent2);
+  background: rgba(34, 197, 94, 0.05);
+  color: var(--accent2);
+}
+
+.inputSymbol {
+  position: absolute;
+  right: 10px;
+  font-size: 0.85rem;
+  color: var(--muted);
+  font-weight: 600;
+  pointer-events: none;
+}
+
+.inputMax {
+  font-size: 0.75rem;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.valorMedidoDisplay {
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--accent2);
+  min-width: 90px;
+  text-align: right;
+}
+
+.btnExpandir {
+  width: 32px;
+  height: 32px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface);
+  cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
-  backdrop-filter: blur(3px);
-}
-
-.salvandoBox {
-  background: var(--surface, #fff);
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  padding: 32px 48px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 12px;
-}
-
-.salvandoIco {
-  font-size: 24px;
-}
-
-.salvandoTexto {
-  font-size: 13px;
-  font-weight: 600;
-  font-family: 'IBM Plex Mono', monospace;
-}
-
-/* ── Título ── */
-.titulo {
-  font-size: 2rem;
-  font-weight: 800;
-  text-transform: uppercase;
-}
-
-/* ── Banner ── */
-.banner {
-  background: var(--surface2);
-  border-radius: 10px;
-  padding: 12px 20px;
-  margin-bottom: 20px;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  border: 1px solid var(--border);
-}
-
-.bannerDot {
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  background: var(--accent);
+  font-size: 0.7rem;
+  transition: all 0.2s;
   flex-shrink: 0;
 }
 
-.bannerLabel {
-  font-size: 10px;
-  color: var(--muted);
-  letter-spacing: 1px;
+.btnExpandir:hover {
+  background: var(--border);
+  transform: scale(1.05);
 }
 
-.bannerNome {
-  font-size: 15px;
-  font-weight: 700;
-  color: var(--text);
+.btnExpandirAtivo {
+  background: var(--accent2);
+  color: white;
+  border-color: var(--accent2);
 }
 
-.bannerOrcamento {
-  margin-left: auto;
-  text-align: right;
+/* ── Subitens Container ── */
+.subitensContainer {
+  padding: 12px;
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+  border-radius: 0 0 8px 8px;
 }
 
-.bannerValor {
-  font-size: 14px;
-  font-weight: 700;
-  color: var(--accent);
-}
-
-.bannerBtn {
-  margin-left: 8px;
-  font-size: 11px;
-}
-
-/* ── Navegação entre steps ── */
-.navDir {
-  display: flex;
-  justify-content: flex-end;
-  margin-top: 14px;
-}
-
-.navEntre {
+.subitensHeader {
   display: flex;
   justify-content: space-between;
-  margin-top: 14px;
-}
-
-/* ── Step 1 ── */
-.fgNoMargin {
-  margin: 0;
-}
-
-/* ── Step 2 ── */
-.step2Hint {
-  font-size: 12px;
-  color: var(--muted);
-  margin-bottom: 10px;
-}
-
-.catBloco {
-  grid-column: 1 / -1;
-}
-
-/* ── Step 3 ── */
-.pacoteTotal {
-  font-size: 11px;
-  color: var(--muted);
-}
-
-.pavVal {
-  margin-left: auto;
-  font-size: 12px;
-  color: var(--accent2);
-  font-weight: 600;
-  width: 110px;
-  text-align: right;
-  flex-shrink: 0;
-}
-
-/* ── Step 4 — Tabela de resultado ── */
-.resultadoTable {
-  width: 100%;
-  border-collapse: collapse;
-}
-
-.resultadoTh {
-  color: #6b6660;
-  font-size: 10px;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-  padding: 6px 0;
-  border-bottom: 1px solid #333;
-  text-align: left;
-}
-
-.resultadoTbody {
-  color: #ccc;
-}
-
-.resultadoTd {
-  padding: 7px 0;
-}
-
-.totalLabel {
-  padding-top: 12px;
-  font-weight: 700;
-  color: #fff;
-  font-size: 14px;
-}
-
-.totalValor {
-  padding-top: 12px;
-  font-weight: 700;
-  color: #f0b429;
-}
-
-/* ── Step 4 — Detalhe ── */
-.detalheLabel {
-  font-size: 10px;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
+  align-items: center;
   margin-bottom: 12px;
+  padding-bottom: 8px;
+  border-bottom: 1px dashed var(--border);
+}
+
+.subitensHeader span:first-child {
+  font-size: 0.8rem;
+  font-weight: 600;
   color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.subitensTotal {
+  font-weight: 700;
+  color: var(--accent2);
+  font-size: 0.9rem;
+}
+
+.subitensGrid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+
+.subitemCard {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px;
+  background: var(--surface2);
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  transition: all 0.2s;
+}
+
+.subitemCard:hover {
+  border-color: var(--accent2);
+  transform: translateY(-2px);
+  box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+}
+
+.subitemIcon {
+  font-size: 1.2rem;
+}
+
+.subitemInfo {
+  flex: 1;
+  min-width: 0;
+}
+
+.subitemNome {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.subitemPercentual {
+  font-size: 0.7rem;
+  color: var(--muted);
+}
+
+.subitemValor {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--accent2);
+}
+
+/* ── Botão Grande ── */
+.btn-lg {
+  padding: 12px 24px;
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+/* ── Responsivo ── */
+@media (max-width: 768px) {
+  .medicaoResumo {
+    grid-template-columns: 1fr;
+  }
+  
+  .pavimentoLinhaPrincipal {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+  }
+  
+  .pavimentoDireita {
+    justify-content: space-between;
+  }
+  
+  .subitensGrid {
+    grid-template-columns: 1fr;
+  }
+  
+  .inputPercentual {
+    width: 100px;
+  }
 }

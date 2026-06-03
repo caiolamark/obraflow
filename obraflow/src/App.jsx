@@ -9,6 +9,7 @@ import { Historico } from './pages/Historico'
 import { Comparativo } from './pages/Comparativo'
 import { ResumoObra } from './pages/ResumoObra'
 import { AppProvider } from './context/AppContext'
+import Planejamento from "./pages/Planejamento";
 
 const STYLES = `
   @keyframes guindasteBalance {
@@ -335,6 +336,7 @@ function AppInner() {
             {page === 'historico'   && <Historico onNav={navegar} />}
             {page === 'comparativo' && <Comparativo onNav={navegar} />}
             {page === 'resumo'      && <ResumoObra onNav={navegar} />}
+            {page === 'planejamento' && <Planejamento onNav={navegar} />}
             {transitioning && <ConstructionLoader fading={fadingOut} />}
           </div>
         </div>

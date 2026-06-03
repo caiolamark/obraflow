@@ -1,0 +1,459 @@
+/* ── Página ── */
+.page {
+  display: flex;
+  flex-direction: column;
+  height: calc(100vh - 52px);
+  overflow: hidden;
+  background: var(--bg);
+}
+
+/* ── Cabeçalho ── */
+.head {
+  padding: 20px 0 0;
+  flex-shrink: 0;
+}
+
+.breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  color: var(--muted);
+  margin-bottom: 6px;
+}
+
+.crumb {
+  color: var(--accent);
+  cursor: pointer;
+}
+.crumb:hover { text-decoration: underline; }
+.sep { opacity: .4; }
+
+.headRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 14px;
+}
+
+.titulo {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 32px;
+  letter-spacing: 1px;
+  line-height: 1;
+  margin: 0;
+}
+
+.sub {
+  font-size: 11px;
+  color: var(--muted);
+  margin-top: 3px;
+}
+
+.headAcoes {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+/* ── KPIs ── */
+.kpiRow {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.kpiCard {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 16px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  flex: 1;
+}
+
+.kpiIcon {
+  font-size: 16px;
+  flex-shrink: 0;
+}
+
+.kpiVal {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 22px;
+  letter-spacing: .5px;
+  line-height: 1;
+}
+
+.kpiLabel {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: .5px;
+  color: var(--muted);
+  margin-top: 1px;
+  white-space: nowrap;
+}
+
+.kpiGreen   .kpiVal { color: var(--accent); }
+.kpiAccent2 .kpiVal { color: var(--accent2); }
+.kpiWarn    .kpiVal { color: var(--warn); }
+.kpiRed     .kpiVal { color: #c0392b; }
+.kpiMuted   .kpiVal { color: var(--muted); }
+
+/* ── Toolbar ── */
+.toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 12px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-bottom: none;
+  border-radius: var(--r) var(--r) 0 0;
+  flex-shrink: 0;
+}
+
+.toolbarLeft,
+.toolbarRight {
+  display: flex;
+  gap: 6px;
+}
+
+.sel {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  padding: 5px 10px;
+  color: var(--ink);
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 12px;
+  outline: none;
+  cursor: pointer;
+  transition: border-color .15s;
+}
+.sel:focus { border-color: var(--accent); }
+
+/* ── Gantt wrapper ── */
+.ganttWrap {
+  flex: 1;
+  overflow: auto;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 0 0 var(--r) var(--r);
+}
+
+/* ── Header de dias ── */
+.calHeader {
+  display: flex;
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+}
+
+.dayCol {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 42px;
+  border-right: 1px solid var(--border);
+}
+
+.dayWknd { background: var(--surface2); }
+
+.dayToday {
+  background: rgba(26,92,42,.08);
+  border-bottom: 2px solid var(--accent);
+}
+
+.dayDow {
+  font-size: 9px;
+  text-transform: uppercase;
+  color: var(--muted);
+  letter-spacing: .3px;
+}
+
+.dayNum {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.dayToday .dayNum { color: var(--accent); font-weight: 800; }
+.dayWknd .dayDow,
+.dayWknd .dayNum { opacity: .35; }
+
+/* ── Col headers ── */
+.colHeaders {
+  display: flex;
+  background: var(--surface2);
+  border-bottom: 1px solid var(--border);
+  height: 28px;
+}
+
+.colPav,
+.colServ {
+  display: flex;
+  align-items: center;
+  padding: 0 12px;
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .7px;
+  color: var(--muted);
+  border-right: 1px solid var(--border);
+}
+
+/* ── Floor row ── */
+.floorRow {
+  display: flex;
+  align-items: center;
+  background: var(--surface2);
+  border-bottom: 1px solid var(--border);
+}
+
+.floorLabel {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 10px;
+  border-right: 1px solid var(--border);
+  height: 100%;
+}
+
+.chevronBtn {
+  background: none;
+  border: none;
+  color: var(--muted);
+  cursor: pointer;
+  font-size: 11px;
+  padding: 0;
+  transition: transform .2s;
+  line-height: 1;
+}
+
+.floorName {
+  font-weight: 700;
+  font-size: 12px;
+}
+
+.floorCount {
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.floorAcoes {
+  margin-left: auto;
+  display: flex;
+  gap: 4px;
+}
+
+.btnAdd {
+  background: rgba(26,92,42,.1);
+  border: 1px solid transparent;
+  color: var(--accent);
+  border-radius: 4px;
+  padding: 1px 6px;
+  cursor: pointer;
+  font-size: 14px;
+  line-height: 1.4;
+  transition: background .12s;
+}
+.btnAdd:hover { background: rgba(26,92,42,.2); }
+
+.btnDel {
+  background: rgba(192,57,43,.08);
+  border: 1px solid transparent;
+  color: #c0392b;
+  border-radius: 4px;
+  padding: 1px 6px;
+  cursor: pointer;
+  font-size: 11px;
+  line-height: 1.4;
+  transition: background .12s;
+}
+.btnDel:hover { background: rgba(192,57,43,.18); }
+
+.servCell {
+  height: 100%;
+  border-right: 1px solid var(--border);
+}
+
+/* ── Activity row ── */
+.actRow {
+  display: flex;
+  align-items: center;
+  border-bottom: 1px solid var(--border);
+  transition: background .1s;
+}
+.actRow:hover { background: var(--surface2); }
+
+.actPavCol {
+  height: 100%;
+  border-right: 1px solid var(--border);
+}
+
+.actLabel {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 10px 0 18px;
+  height: 100%;
+  border-right: 1px solid var(--border);
+}
+
+.actIcon { font-size: 12px; flex-shrink: 0; }
+
+.actName {
+  font-size: 12px;
+  color: var(--ink);
+  flex: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.actAcoes {
+  display: flex;
+  gap: 2px;
+  opacity: 0;
+  transition: opacity .1s;
+}
+.actRow:hover .actAcoes { opacity: 1; }
+
+.btnEdit {
+  background: none;
+  border: none;
+  color: var(--muted);
+  cursor: pointer;
+  font-size: 11px;
+  padding: 2px 3px;
+  border-radius: 3px;
+  transition: color .1s, background .1s;
+}
+.btnEdit:hover { color: var(--accent); background: rgba(26,92,42,.1); }
+
+.btnDel2 {
+  background: none;
+  border: none;
+  color: var(--muted);
+  cursor: pointer;
+  font-size: 10px;
+  padding: 2px 3px;
+  border-radius: 3px;
+  transition: color .1s, background .1s;
+}
+.btnDel2:hover { color: #c0392b; background: rgba(192,57,43,.1); }
+
+/* ── Grid ── */
+.gridTrack {
+  display: flex;
+  height: 100%;
+  position: relative;
+}
+
+.cell {
+  border-right: 1px solid var(--border);
+  flex-shrink: 0;
+}
+
+.cellWknd { background: rgba(0,0,0,.02); }
+
+/* ── Linha hoje ── */
+.todayLine {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: var(--accent);
+  z-index: 3;
+  pointer-events: none;
+  box-shadow: 0 0 6px rgba(26,92,42,.5);
+}
+
+/* ── Barra ── */
+.bar {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  height: 20px;
+  border-radius: 3px;
+  display: flex;
+  align-items: center;
+  padding-left: 6px;
+  overflow: hidden;
+  z-index: 2;
+  cursor: pointer;
+  transition: filter .12s;
+}
+.bar:hover { filter: brightness(1.1); }
+
+.barPlanejado {
+  background: repeating-linear-gradient(
+    45deg,
+    var(--border), var(--border) 3px,
+    var(--surface2) 3px, var(--surface2) 8px
+  ) !important;
+}
+
+.barProgress {
+  position: absolute;
+  left: 0; top: 0; bottom: 0;
+  background: rgba(0,0,0,.15);
+  border-radius: 3px 0 0 3px;
+  pointer-events: none;
+}
+
+.barLabel {
+  font-size: 10px;
+  font-weight: 700;
+  color: #fff;
+  position: relative;
+  z-index: 1;
+  white-space: nowrap;
+  text-shadow: 0 1px 2px rgba(0,0,0,.25);
+}
+
+.barPlanejado .barLabel { color: var(--muted); text-shadow: none; }
+
+/* ── Legenda ── */
+.legenda {
+  display: flex;
+  gap: 18px;
+  padding: 10px 14px;
+  border-top: 1px solid var(--border);
+  background: var(--surface);
+  flex-wrap: wrap;
+  flex-shrink: 0;
+}
+
+.legendaItem {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.legendaDot {
+  width: 14px;
+  height: 8px;
+  border-radius: 2px;
+  flex-shrink: 0;
+}
+
+.legendaDotPlan {
+  background: repeating-linear-gradient(
+    45deg, var(--border), var(--border) 3px,
+    var(--surface2) 3px, var(--surface2) 8px
+  ) !important;
+}
+
+/* ── Responsivo ── */
+@media (max-width: 900px) {
+  .kpiRow { flex-wrap: wrap; }
+  .kpiCard { min-width: calc(50% - 5px); }
+}
