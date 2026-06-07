@@ -25,7 +25,7 @@ body{background:var(--bg);color:var(--ink);font-family:'IBM Plex Mono',monospace
 .nav-item.active{color:#fff;border-left-color:var(--accent2);background:rgba(106,191,62,.07);}
 .nav-item .ico{font-size:14px;width:18px;text-align:center;}
 .sidebar-footer{padding:16px 20px;border-top:1px solid #2e2b26;font-size:10px;color:#4a4640;}
-.content{flex:1;padding:36px 40px;max-width:960px;}
+.content{flex:1;padding:36px 40px;}
 .page{display:none;animation:fadeIn .2s ease;}
 .page.active{display:block;}
 @keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}

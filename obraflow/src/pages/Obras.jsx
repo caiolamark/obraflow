@@ -5,12 +5,10 @@ import styles from './Obras.module.css'
 
 const OBRA_VAZIA = { nome: '', orcamento: '', inicio: '', fim: '', prazo_meses: '', pavimentos: '' }
 
-// Formata valor do banco para exibição (banco está em centavos)
 function fmt(v) {
   return Number(v || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })
 }
 
-// Formata valor para input de moeda (NÃO divide por 100)
 function fmtInput(valor) {
   if (!valor) return ''
   const num = typeof valor === 'string' ? valor.replace(/\D/g, '') : valor.toString().replace(/\D/g, '')
@@ -19,7 +17,6 @@ function fmtInput(valor) {
   return valorNum.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })
 }
 
-// Converte valor formatado para número (multiplica por 100 para salvar em centavos)
 function parseValor(valor) {
   if (!valor) return 0
   const numeros = valor.replace(/\D/g, '')
@@ -58,6 +55,10 @@ export function Obras({ onNav }) {
   const [uploadando, setUploadando] = useState(false)
   const fileRef = useRef(null)
 
+  // Estados para o menu de 3 pontos
+  const [menuAbertoId, setMenuAbertoId] = useState(null)
+  const menuRef = useRef(null)
+
   // EAPs e Pavimentos
   const [eaps, setEaps] = useState([])
   const [pavimentosList, setPavimentosList] = useState([])
@@ -66,6 +67,19 @@ export function Obras({ onNav }) {
   const [valorNovaEap, setValorNovaEap] = useState('')
 
   useEffect(() => { carregarObras() }, [])
+
+  // Fecha o menu ao clicar fora dele
+  useEffect(() => {
+    function handleClickOutside(event) {
+      if (menuRef.current && !menuRef.current.contains(event.target)) {
+        setMenuAbertoId(null)
+      }
+    }
+    document.addEventListener('mousedown', handleClickOutside)
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside)
+    }
+  }, [])
 
   async function carregarObras() {
     const { data } = await supabase.from('obras').select('*')
@@ -116,7 +130,6 @@ export function Obras({ onNav }) {
     })
   }
 
-  // Handler para input de moeda do orçamento
   function handleOrcamentoChange(e) {
     const valorFormatado = fmtInput(e.target.value)
     setForm(prev => ({ ...prev, orcamento: valorFormatado }))
@@ -134,7 +147,7 @@ export function Obras({ onNav }) {
   }
 
   async function abrirModalEditar(obra, e) {
-    e.stopPropagation()
+    if (e) e.stopPropagation()
     setObraEditando(obra)
     setForm({
       nome:        obra.nome        || '',
@@ -184,6 +197,38 @@ export function Obras({ onNav }) {
       if (data) setObras([...obras, data[0]])
     }
     setModalAberto(false)
+  }
+
+  // ── Excluir Obra ──
+  async function excluirObra(obra) {
+    setMenuAbertoId(null)
+
+    const { count: countEaps } = await supabase
+      .from('obra_eaps')
+      .select('*', { count: 'exact', head: true })
+      .eq('obra_id', obra.id)
+
+    const { count: countPavs } = await supabase
+      .from('obra_pavimentos')
+      .select('*', { count: 'exact', head: true })
+      .eq('obra_id', obra.id)
+
+    if (countEaps > 0 || countPavs > 0) {
+      alert('Não é possível excluir esta obra pois ela possui EAPs ou Pavimentos cadastrados. Remova-os primeiro na edição.')
+      return
+    }
+
+    if (!window.confirm(`Tem certeza que deseja excluir a obra "${obra.nome}"? Esta ação não pode ser desfeita.`)) {
+      return
+    }
+
+    const { error } = await supabase.from('obras').delete().eq('id', obra.id)
+    if (error) {
+      alert('Erro ao excluir obra: ' + error.message)
+      return
+    }
+
+    setObras(obras.filter(o => o.id !== obra.id))
   }
 
   // ── EAPs ──
@@ -284,10 +329,98 @@ export function Obras({ onNav }) {
           {obras.map(obra => {
             const cor = corObra(obra.nome)
             return (
+              // CARD COM POSIÇÃO RELATIVA PARA O MENU ABSOLUTO
               <div key={obra.id} className={styles.card}
+                style={{ position: 'relative' }}
                 onMouseEnter={e => e.currentTarget.style.transform = 'translateY(-3px)'}
                 onMouseLeave={e => e.currentTarget.style.transform = 'translateY(0)'}
               >
+                {/* MENU DE 3 PONTOS NO CANTO SUPERIOR DIREITO DO CARD */}
+                <div 
+                  style={{ 
+                    position: 'absolute', 
+                    top: '12px', 
+                    right: '12px', 
+                    zIndex: 10 
+                  }}
+                  ref={menuAbertoId === obra.id ? menuRef : null}
+                >
+                  <button 
+                    onClick={(e) => {
+                      e.stopPropagation()
+                      setMenuAbertoId(menuAbertoId === obra.id ? null : obra.id)
+                    }}
+                    style={{ 
+                      width: '32px',
+                      height: '32px',
+                      borderRadius: '50%',
+                      background: menuAbertoId === obra.id ? 'rgba(0,0,0,0.08)' : 'rgba(255,255,255,0.9)',
+                      border: '1px solid rgba(0,0,0,0.08)',
+                      cursor: 'pointer',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      fontSize: '1.2rem',
+                      color: '#555',
+                      padding: 0,
+                      lineHeight: 1,
+                      transition: 'all 0.2s ease',
+                      boxShadow: '0 2px 6px rgba(0,0,0,0.08)'
+                    }}
+                    onMouseEnter={e => {
+                      if (menuAbertoId !== obra.id) {
+                        e.currentTarget.style.background = 'rgba(0,0,0,0.05)'
+                      }
+                    }}
+                    onMouseLeave={e => {
+                      if (menuAbertoId !== obra.id) {
+                        e.currentTarget.style.background = 'rgba(255,255,255,0.9)'
+                      }
+                    }}
+                    title="Mais opções"
+                  >
+                    ⋮
+                  </button>
+                  
+                  {menuAbertoId === obra.id && (
+                    <div 
+                      style={{
+                        position: 'absolute',
+                        right: 0,
+                        top: 'calc(100% + 6px)',
+                        background: '#fff',
+                        border: '1px solid #e0e0e0',
+                        borderRadius: '10px',
+                        boxShadow: '0 6px 20px rgba(0,0,0,0.12)',
+                        zIndex: 1000,
+                        minWidth: '80px',
+                        overflow: 'hidden',
+                        display: 'flex',
+                        flexDirection: 'column',
+                        
+                      }}
+                    >
+                      <button 
+                        onClick={(e) => { e.stopPropagation(); abrirModalEditar(obra, e); setMenuAbertoId(null) }}
+                        style={{ display: 'flex', alignItems: 'center',justifyContent: 'center', gap: '10px', width: '100%', padding: '11px 14px', background: 'none', border: 'none', textAlign: 'left', cursor: 'pointer', fontSize: '0.9rem', color: '#333' }}
+                        onMouseEnter={e => e.currentTarget.style.background = '#f5f5f5'}
+                        onMouseLeave={e => e.currentTarget.style.background = 'none'}
+                      >
+                      Editar
+                      </button>
+                      <div style={{ height: '1px', background: '#eee' }} />
+                      <button 
+                        onClick={(e) => { e.stopPropagation(); excluirObra(obra) }}
+                        style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '10px', width: '100%', padding: '11px 14px', background: 'none', border: 'none', textAlign: 'left', cursor: 'pointer', fontSize: '0.9rem', color: '#e74c3c' }}
+                        onMouseEnter={e => e.currentTarget.style.background = '#ffebeb'}
+                        onMouseLeave={e => e.currentTarget.style.background = 'none'}
+                      >
+                      Excluir
+                      </button>
+                    </div>
+                  )}
+                </div>
+
                 <div className={styles.cardTopo} style={{ borderBottom: `3px solid ${cor}` }}>
                   <div className={styles.logoWrap} style={{ border: `2px solid ${cor}`, boxShadow: `0 4px 16px ${cor}44` }}>
                     {logos[obra.id] ? (
@@ -310,11 +443,6 @@ export function Obras({ onNav }) {
                       </span>
                     </div>
                   </div>
-
-                  <button className={`btn btn-ghost btn-sm ${styles.btnEditar}`}
-                    onClick={e => abrirModalEditar(obra, e)}>
-                    ✏️ Editar
-                  </button>
                 </div>
 
                 <div className={styles.cardCorpo}>
