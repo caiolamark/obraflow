@@ -398,3 +398,416 @@
     width: 100px;
   }
 }
+
+/* ═══════════════════════════════════════════════════════════
+   MOBILE — Medição em campo
+   ═══════════════════════════════════════════════════════════ */
+@media (max-width: 768px) {
+
+  /* Header/banner mais compacto */
+  .banner {
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 10px 12px;
+  }
+  .bannerNome { font-size: 14px; }
+  .bannerOrcamento { margin-left: 0; text-align: left; width: 100%; }
+  .bannerBtn { margin-left: 0 !important; }
+
+  /* Step indicator: scroll horizontal */
+  .step-indicator {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    white-space: nowrap;
+    padding-bottom: 4px;
+  }
+  .step-indicator::-webkit-scrollbar { display: none; }
+  .step-indicator .step {
+    display: inline-block;
+    margin-right: 6px;
+    flex-shrink: 0;
+  }
+
+  /* Grid de seleção de pacotes: 1 coluna */
+  .pac-select-grid { grid-template-columns: 1fr !important; }
+
+  /* Cabeçalho de categoria menor */
+  .categoriaMedicaoHeader { padding: 8px 10px; }
+  .categoriaMedicaoNome { font-size: 13px; }
+
+  /* ─── Card do pacote ─── */
+  .pacoteMedicaoCard { border-radius: 8px; margin-bottom: 12px; }
+  .pacoteMedicaoHeader {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+    padding: 10px 12px;
+  }
+  .pacoteMedicaoInfo { width: 100%; }
+  .pacoteMedicaoNome { font-size: 14px; line-height: 1.3; }
+  .pacoteMedicaoProgresso {
+    align-self: flex-start;
+    gap: 8px;
+  }
+
+  /* ─── Linha do pavimento (o mais crítico) ─── */
+  .pavimentoItem { padding: 12px; }
+  .pavimentoLinhaPrincipal {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+  .pavimentoEsquerda { width: 100%; }
+  .pavimentoNome { font-size: 15px; font-weight: 700; }
+  .pavimentoValores {
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 4px;
+  }
+
+  /* Input %: grande, alinhado à direita, fácil de tocar */
+  .pavimentoDireita {
+    display: grid !important;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+  }
+  .inputWrapper { flex: 1; }
+  .inputPercentual {
+    width: 100%;
+    height: 52px;              /* alvo de toque generoso */
+    font-size: 22px;
+    font-weight: 700;
+    text-align: center;
+    padding: 0 12px;
+    border-radius: 8px;
+  }
+  .inputSymbol { font-size: 18px; }
+  .inputMax {
+    font-size: 10px;
+    min-width: auto;
+    text-align: center;
+  }
+  .valorMedidoDisplay {
+    font-size: 14px;
+    font-weight: 700;
+    min-width: 110px;
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  /* Botão expandir: 44px */
+  .btnExpandir {
+    align-self: flex-end;
+    width: 44px;
+    height: 44px;
+    font-size: 14px;
+    border-radius: 8px;
+  }
+
+  /* Subitens: 1 coluna */
+  .subitensGrid { grid-template-columns: 1fr !important; }
+  .subitensHeader { padding: 8px 10px; }
+
+  /* ─── Botões de navegação: fixos no rodapé ─── */
+  .navEntre,
+  .navDir {
+    position: sticky;
+    bottom: 0;
+    background: var(--surface, #fff);
+    border-top: 1px solid var(--border, #e0e0e0);
+    padding: 12px 16px calc(12px + env(safe-area-inset-bottom, 0px));
+    margin: 0 -16px;          /* cola nas bordas do container */
+    z-index: 50;
+    display: flex;
+    gap: 10px;
+  }
+  .navEntre > button { flex: 1; min-height: 48px; font-size: 15px; }
+
+  /* ─── Resumo da medição: 2 colunas em vez de 3 ─── */
+  .medicaoResumo {
+    grid-template-columns: 1fr 1fr !important;
+    gap: 8px;
+  }
+  .resumoItem { padding: 10px; }
+  .resumoValor { font-size: 20px; }
+
+  /* ─── Tabelas (resultado + detalhe): scroll horizontal ─── */
+  .resultadoTable,
+  .detalheTable {
+    display: block;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    white-space: nowrap;
+    font-size: 12px;
+  }
+  .resultadoTable thead,
+  .detalheTable thead { position: sticky; top: 0; }
+
+  /* ─── Resultado: breakdown em 1 coluna ─── */
+  .resumoSubsGrid { grid-template-columns: 1fr !important; }
+
+  /* ─── Overlay de salvamento ─── */
+  .salvandoBox { padding: 24px; }
+}
+
+/* ═══════════════════════════════════════════════════════════
+   MOBILE — Medição em campo
+   ═══════════════════════════════════════════════════════════ */
+@media (max-width: 768px) {
+
+  /* ─── Banner ─── */
+  .banner {
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 10px 12px;
+    margin-bottom: 14px;
+  }
+  .bannerNome { font-size: 14px; }
+  .bannerOrcamento {
+    margin-left: 0 !important;
+    text-align: left !important;
+    width: 100%;
+  }
+  .bannerBtn { margin-left: 0 !important; }
+
+  /* ─── Step indicator: scroll horizontal ─── */
+  .step-indicator {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    white-space: nowrap;
+    padding-bottom: 4px;
+    margin-bottom: 14px;
+  }
+  .step-indicator::-webkit-scrollbar { display: none; }
+  .step-indicator .step {
+    display: inline-block;
+    margin-right: 6px;
+    flex-shrink: 0;
+    font-size: 11px;
+    padding: 6px 10px;
+  }
+
+  /* ─── Seleção de pacotes: 1 coluna ─── */
+  .catBloco { margin-bottom: 16px; }
+  .pac-select-grid {
+    grid-template-columns: 1fr !important;
+    gap: 8px !important;
+  }
+
+  /* ─── Cabeçalho de categoria ─── */
+  .categoriaMedicaoHeader {
+    padding: 10px 12px;
+    gap: 6px;
+  }
+  .categoriaMedicaoNome { font-size: 13px; }
+  .categoriaMedicaoCount { font-size: 11px; }
+
+  /* ─── Card do pacote ─── */
+  .pacoteMedicaoCard {
+    border-radius: 8px;
+    margin-bottom: 12px;
+  }
+  .pacoteMedicaoHeader {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+    padding: 10px 12px;
+  }
+  .pacoteMedicaoInfo { width: 100%; }
+  .pacoteMedicaoNome {
+    font-size: 14px;
+    line-height: 1.3;
+  }
+  .pacoteMedicaoProgresso {
+    align-self: flex-start;
+    gap: 8px;
+  }
+
+  /* ─── Linha do pavimento (crítico) ─── */
+  .pavimentoItem {
+    padding: 12px;
+    border-radius: 6px;
+  }
+  .pavimentoLinhaPrincipal {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+  }
+  .pavimentoEsquerda { width: 100%; }
+  .pavimentoNome {
+    font-size: 15px;
+    font-weight: 700;
+  }
+  .pavimentoNomeWrapper {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .pavimentoValores {
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 4px;
+    font-size: 12px;
+  }
+
+  /* Input %: grande, fácil de tocar */
+  .pavimentoDireita {
+    display: grid !important;
+    grid-template-columns: 1fr auto;
+    grid-template-areas:
+      "input display"
+      "max   display";
+    align-items: center;
+    gap: 6px 12px;
+    width: 100%;
+  }
+  .inputWrapper {
+    grid-area: input;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .inputPercentual {
+    width: 100%;
+    height: 56px;
+    font-size: 24px;
+    font-weight: 700;
+    text-align: center;
+    padding: 0 12px;
+    border-radius: 10px;
+    border-width: 2px;
+    /* Remove spinners do number input */
+    -moz-appearance: textfield;
+  }
+  .inputPercentual::-webkit-outer-spin-button,
+  .inputPercentual::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+  .inputSymbol {
+    font-size: 20px;
+    font-weight: 700;
+  }
+  .inputMax {
+    grid-area: max;
+    font-size: 11px;
+    text-align: center;
+    min-width: auto;
+  }
+  .valorMedidoDisplay {
+    grid-area: display;
+    font-size: 15px;
+    font-weight: 700;
+    min-width: 100px;
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  /* Botão expandir: alvo de toque de 44px */
+  .btnExpandir {
+    align-self: flex-start;
+    width: 44px;
+    height: 44px;
+    font-size: 14px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* ─── Subitens (breakdown) ─── */
+  .subitensGrid {
+    grid-template-columns: 1fr !important;
+    gap: 8px !important;
+  }
+  .subitensHeader {
+    padding: 8px 10px;
+    font-size: 12px;
+  }
+  .subitenCard { padding: 10px; }
+
+  /* ─── Resumo da medição (step 3) ─── */
+  .medicaoResumo {
+    grid-template-columns: 1fr 1fr !important;
+    gap: 8px;
+  }
+  .resumoItem { padding: 10px; }
+  .resumoLabel { font-size: 11px; }
+  .resumoValor { font-size: 20px; }
+
+  /* ─── Navegação (Voltar / Próximo) — sticky no rodapé ─── */
+  .navEntre,
+  .navDir {
+    position: sticky;
+    bottom: 0;
+    background: var(--surface, #fff);
+    border-top: 1px solid var(--border, #e0e0e0);
+    padding: 12px 16px calc(12px + env(safe-area-inset-bottom, 0px));
+    margin: 16px -16px 0;
+    z-index: 50;
+    display: flex;
+    gap: 10px;
+    box-shadow: 0 -2px 12px rgba(0, 0, 0, 0.05);
+  }
+  .navEntre > button,
+  .navDir > button {
+    flex: 1;
+    min-height: 50px;
+    font-size: 15px;
+    font-weight: 600;
+    border-radius: 10px;
+  }
+  .navDir { justify-content: flex-end; }
+  .navDir > button { flex: 0 1 auto; min-width: 160px; }
+
+  /* ─── Tabelas resultado/detalhe: scroll horizontal ─── */
+  .resultadoTable,
+  .detalheTable {
+    display: block;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    white-space: nowrap;
+    font-size: 12px;
+    border-collapse: collapse;
+  }
+  .resultadoTable thead,
+  .detalheTable thead {
+    position: sticky;
+    top: 0;
+    background: var(--surface, #fff);
+    z-index: 2;
+  }
+  .resultadoTh,
+  .resultadoTd,
+  .detalheTable th,
+  .detalheTable td {
+    padding: 8px 10px;
+    font-size: 12px;
+  }
+  .totalLabel,
+  .totalValor { font-size: 13px; }
+
+  /* ─── Breakdown por tipo (step 4) ─── */
+  .resumoSubs { padding: 12px; }
+  .resumoSubsTitle { font-size: 12px; }
+  .resumoSubsGrid {
+    grid-template-columns: 1fr !important;
+    gap: 8px !important;
+  }
+  .resumoSubItem { padding: 10px; }
+
+  /* ─── Overlay de salvamento ─── */
+  .salvandoBox { padding: 24px 32px; }
+  .salvandoTexto { font-size: 14px; }
+
+  /* ─── Empty states ─── */
+  .emptyWrap { padding: 32px 16px; }
+  .emptyIco { font-size: 48px; }
+  .emptyTitulo { font-size: 16px; }
+  .emptyDesc { font-size: 13px; }
+}

@@ -1,0 +1,221 @@
+.wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.vazio {
+  padding: 32px;
+  text-align: center;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+/* ── Toolbar ── */
+.toolbar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.busca {
+  flex: 1;
+  min-width: 220px;
+  padding: 8px 12px;
+  font-size: 13px;
+  border: 1px solid var(--border, #ddd);
+  border-radius: 8px;
+  background: #fff;
+}
+
+.checkLabel {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.toolbarAcoes {
+  display: flex;
+  gap: 6px;
+}
+
+.linkBtn {
+  border: none;
+  background: none;
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 4px 6px;
+}
+.linkBtn:hover { text-decoration: underline; }
+
+/* ── Grupo (pavimento) ── */
+.grupo {
+  padding: 0;
+  overflow: hidden;
+}
+
+.grupoHead {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 16px;
+  border: none;
+  background: none;
+  cursor: pointer;
+  text-align: left;
+}
+
+.chevron {
+  display: inline-block;
+  font-size: 10px;
+  color: var(--muted);
+  transition: transform 0.15s ease;
+}
+.chevronAberto { transform: rotate(90deg); }
+
+.grupoNome {
+  font-size: 14px;
+  font-weight: 700;
+  flex: 1;
+}
+
+.grupoStats {
+  display: flex;
+  gap: 8px;
+}
+
+.pill {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 3px 10px;
+  border-radius: 999px;
+}
+.pillLancada { color: var(--accent); background: rgba(26, 92, 42, 0.1); }
+.pillPendente { color: var(--muted); background: rgba(122, 116, 104, 0.12); }
+
+/* ── Tabela ── */
+.tabelaScroll {
+  overflow-x: auto;
+  border-top: 1px solid var(--border, #eee);
+  max-height: 480px;
+  overflow-y: auto;
+}
+
+.tabela {
+  width: 100%;
+  min-width: 980px;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.tabela thead th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  text-align: left;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--muted);
+  background: var(--surface2, #f7f7f5);
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--border, #eee);
+  white-space: nowrap;
+}
+
+.tabela tbody td {
+  padding: 6px 10px;
+  border-bottom: 1px solid var(--border, #f4f4f4);
+  vertical-align: middle;
+}
+
+.colEap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 220px;
+  font-weight: 500;
+}
+
+.icone { font-size: 14px; }
+
+.mutedCell { color: var(--muted); }
+
+.vazioLinha {
+  text-align: center;
+  color: var(--muted);
+  padding: 16px !important;
+}
+
+.linhaLancada { background: rgba(122, 116, 104, 0.04); }
+
+/* ── Inputs dentro da tabela ── */
+.inputCell,
+.selectCell,
+.inputCellNum,
+.inputCellData {
+  width: 100%;
+  min-width: 90px;
+  padding: 5px 8px;
+  font-size: 12px;
+  border: 1px solid var(--border, #ddd);
+  border-radius: 6px;
+  background: #fff;
+}
+.inputCellNum { min-width: 60px; }
+.inputCellData { min-width: 130px; }
+
+.duracaoCell {
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.semIndicador {
+  border: none;
+  background: none;
+  color: var(--warn);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+/* ── Status badge ── */
+.badge {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 3px 8px;
+  border-radius: 999px;
+  white-space: nowrap;
+  color: var(--muted);
+  background: rgba(122, 116, 104, 0.12);
+}
+.badge_concluido { color: var(--accent); background: rgba(26, 92, 42, 0.12); }
+.badge_andamento { color: var(--accent2); background: rgba(106, 191, 62, 0.12); }
+.badge_prazo { color: var(--warn); background: rgba(176, 125, 16, 0.12); }
+.badge_atrasado { color: #c0392b; background: rgba(192, 57, 43, 0.12); }
+.badge_planejado { color: var(--muted); background: rgba(122, 116, 104, 0.12); }
+
+/* ── Botão salvar linha ── */
+.btnSalvarLinha {
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  border: none;
+  background: var(--accent);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.btnSalvarLinha:disabled {
+  background: var(--border, #ddd);
+  color: var(--muted);
+  cursor: not-allowed;
+}

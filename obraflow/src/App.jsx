@@ -2,14 +2,18 @@ import { useState, useEffect, useCallback, useRef } from 'react'
 import { supabase } from './lib/supabase'
 import { LoginScreen } from './pages/LoginScreen'
 import { Sidebar } from './components/Sidebar'
+import { ObraTabs } from './components/ObraTabs'
+import { BottomNav } from './components/BottomNav'
 import { Obras } from './pages/Obras'
 import { DetalheObra } from './pages/DetalheObra'
 import { Medicao } from './pages/Medicao'
 import { Historico } from './pages/Historico'
 import { Comparativo } from './pages/Comparativo'
 import { ResumoObra } from './pages/ResumoObra'
-import { AppProvider } from './context/AppContext'
-import Planejamento from "./pages/Planejamento";
+import { AppProvider, useApp } from './context/AppContext'
+import Planejamento from './pages/Planejamento'
+
+const PAGINAS_OBRA = ['detalhe', 'medicao', 'historico', 'comparativo', 'resumo']
 
 const STYLES = `
   @keyframes guindasteBalance {
@@ -302,12 +306,19 @@ function AppInner() {
   const [transitioning, setTransitioning] = useState(false)
   const [fadingOut, setFadingOut] = useState(false)
   const [perfilAberto, setPerfilAberto] = useState(false)
+  const { obraAtiva } = useApp()
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data: { session } }) => setSessao(session))
     const { data: { subscription } } = supabase.auth.onAuthStateChange((_e, session) => setSessao(session))
     return () => subscription.unsubscribe()
   }, [])
+
+  useEffect(() => {
+    if (PAGINAS_OBRA.includes(page) && !obraAtiva) {
+      setPage('obras')
+    }
+  }, [page, obraAtiva])
 
   const navegar = useCallback((destino) => {
     if (destino === page || transitioning) return
@@ -322,25 +333,47 @@ function AppInner() {
   if (sessao === undefined) return <ConstructionLoader fullscreen />
   if (!sessao) return <LoginScreen onLogin={() => {}} />
 
+  const sidebarActivePage = PAGINAS_OBRA.includes(page) ? 'obras' : page
+
   return (
     <>
       <style>{STYLES}</style>
       <div className="shell">
-        <Sidebar activePage={page} onNav={navegar} />
+        <Sidebar activePage={sidebarActivePage} onNav={navegar} />
         <div style={{ flex: 1, display: 'flex', flexDirection: 'column', minHeight: '100vh' }}>
           <Topbar sessao={sessao} onAbrirPerfil={() => setPerfilAberto(true)} />
           <div className="content" style={{ position: 'relative', flex: 1 }}>
-            {page === 'obras'       && <Obras onNav={navegar} />}
-            {page === 'detalhe'     && <DetalheObra onNav={navegar} />}
-            {page === 'medicao'     && <Medicao onNav={navegar} />}
-            {page === 'historico'   && <Historico onNav={navegar} />}
-            {page === 'comparativo' && <Comparativo onNav={navegar} />}
-            {page === 'resumo'      && <ResumoObra onNav={navegar} />}
+            {page === 'obras' && <Obras onNav={navegar} />}
+
             {page === 'planejamento' && <Planejamento onNav={navegar} />}
+
+            {page === 'dashboard' && (
+              <div className="pg-head"><div className="pg-title">Dashboard Geral (em breve)</div></div>
+            )}
+
+            {page === 'configuracoes' && (
+              <div className="pg-head"><div className="pg-title">Configurações (em breve)</div></div>
+            )}
+
+            {PAGINAS_OBRA.includes(page) && (
+              <>
+                <ObraTabs page={page} onNav={navegar} />
+                {page === 'detalhe'      && <DetalheObra onNav={navegar} />}
+                {page === 'medicao'      && <Medicao onNav={navegar} />}
+                {page === 'historico'    && <Historico onNav={navegar} />}
+                {page === 'comparativo'  && <Comparativo onNav={navegar} />}
+                {page === 'resumo'       && <ResumoObra onNav={navegar} />}
+              </>
+            )}
+
             {transitioning && <ConstructionLoader fading={fadingOut} />}
           </div>
         </div>
       </div>
+
+      {/* 👇 Bottom-nav só aparece no mobile (CSS cuida disso) */}
+      <BottomNav currentPage={page} onNav={navegar} />
+
       {perfilAberto && (
         <ModalPerfil
           sessao={sessao}

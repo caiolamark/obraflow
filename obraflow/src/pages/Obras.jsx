@@ -9,18 +9,22 @@ function fmt(v) {
   return Number(v || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })
 }
 
+// Máscara de dinheiro baseada em centavos: os dígitos digitados são sempre
+// interpretados como centavos (padrão "calculadora"), evitando o bug de
+// multiplicação ao reprocessar o texto já formatado.
 function fmtInput(valor) {
-  if (!valor) return ''
-  const num = typeof valor === 'string' ? valor.replace(/\D/g, '') : valor.toString().replace(/\D/g, '')
-  if (!num) return ''
-  const valorNum = Number(num)
-  return valorNum.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })
+  if (valor === '' || valor === null || valor === undefined) return ''
+  const digits = valor.toString().replace(/\D/g, '')
+  if (!digits) return ''
+  const num = Number(digits) / 100
+  return num.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })
 }
 
 function parseValor(valor) {
   if (!valor) return 0
-  const numeros = valor.replace(/\D/g, '')
-  return Number(numeros)
+  const digits = valor.toString().replace(/\D/g, '')
+  if (!digits) return 0
+  return Number(digits) / 100
 }
 
 function corObra(nome) {
@@ -45,6 +49,15 @@ function calcPrazo(inicio, fim) {
   return meses > 0 ? String(meses) : ''
 }
 
+const TIPOS_PAV = {
+  subsolo: 'Subsolo',
+  terreo: 'Térreo',
+  tipo: 'Tipo',
+  cobertura: 'Cobertura',
+  casa_maquinas: 'Casa de Máquinas',
+  outro: 'Outro',
+}
+
 export function Obras({ onNav }) {
   const { obras, setObras, setObraAtiva } = useApp()
   const [modalAberto, setModalAberto] = useState(false)
@@ -55,20 +68,18 @@ export function Obras({ onNav }) {
   const [uploadando, setUploadando] = useState(false)
   const fileRef = useRef(null)
 
-  // Estados para o menu de 3 pontos
   const [menuAbertoId, setMenuAbertoId] = useState(null)
   const menuRef = useRef(null)
 
-  // EAPs e Pavimentos
   const [eaps, setEaps] = useState([])
   const [pavimentosList, setPavimentosList] = useState([])
   const [novaEap, setNovaEap] = useState('')
   const [novoPavimento, setNovoPavimento] = useState('')
   const [valorNovaEap, setValorNovaEap] = useState('')
+  const [tipoNovoPavimento, setTipoNovoPavimento] = useState('tipo')
 
   useEffect(() => { carregarObras() }, [])
 
-  // Fecha o menu ao clicar fora dele
   useEffect(() => {
     function handleClickOutside(event) {
       if (menuRef.current && !menuRef.current.contains(event.target)) {
@@ -143,6 +154,7 @@ export function Obras({ onNav }) {
     setNovaEap('')
     setNovoPavimento('')
     setValorNovaEap('')
+    setTipoNovoPavimento('tipo')
     setModalAberto(true)
   }
 
@@ -160,6 +172,7 @@ export function Obras({ onNav }) {
     setNovaEap('')
     setNovoPavimento('')
     setValorNovaEap('')
+    setTipoNovoPavimento('tipo')
 
     const { data: eapsData } = await supabase
       .from('obra_eaps')
@@ -199,7 +212,6 @@ export function Obras({ onNav }) {
     setModalAberto(false)
   }
 
-  // ── Excluir Obra ──
   async function excluirObra(obra) {
     setMenuAbertoId(null)
 
@@ -231,7 +243,6 @@ export function Obras({ onNav }) {
     setObras(obras.filter(o => o.id !== obra.id))
   }
 
-  // ── EAPs ──
   async function adicionarEap() {
     if (!novaEap.trim() || !obraEditando) return
     const ordem = eaps.length + 1
@@ -285,17 +296,22 @@ export function Obras({ onNav }) {
     return Number(valor).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })
   }
 
-  // ── Pavimentos ──
   async function adicionarPavimento() {
     if (!novoPavimento.trim() || !obraEditando) return
     const ordem = pavimentosList.length + 1
     const { data, error } = await supabase
       .from('obra_pavimentos')
-      .insert([{ obra_id: obraEditando.id, nome: novoPavimento.trim(), ordem }])
+      .insert([{ obra_id: obraEditando.id, nome: novoPavimento.trim(), ordem, tipo: tipoNovoPavimento }])
       .select()
     if (error) { alert('Erro: ' + error.message); return }
     setPavimentosList(prev => [...prev, data[0]])
     setNovoPavimento('')
+  }
+
+  async function atualizarTipoPavimento(id, novoTipo) {
+    const { error } = await supabase.from('obra_pavimentos').update({ tipo: novoTipo }).eq('id', id)
+    if (error) { alert('Erro ao atualizar tipo: ' + error.message); return }
+    setPavimentosList(prev => prev.map(p => p.id === id ? { ...p, tipo: novoTipo } : p))
   }
 
   async function removerPavimento(id) {
@@ -329,13 +345,11 @@ export function Obras({ onNav }) {
           {obras.map(obra => {
             const cor = corObra(obra.nome)
             return (
-              // CARD COM POSIÇÃO RELATIVA PARA O MENU ABSOLUTO
               <div key={obra.id} className={styles.card}
                 style={{ position: 'relative' }}
                 onMouseEnter={e => e.currentTarget.style.transform = 'translateY(-3px)'}
                 onMouseLeave={e => e.currentTarget.style.transform = 'translateY(0)'}
               >
-                {/* MENU DE 3 PONTOS NO CANTO SUPERIOR DIREITO DO CARD */}
                 <div 
                   style={{ 
                     position: 'absolute', 
@@ -594,6 +608,15 @@ export function Obras({ onNav }) {
                     {pavimentosList.map(p => (
                       <div key={p.id} className={styles.listaItem}>
                         <span className={styles.listaItemNome}>{p.nome}</span>
+                        <select
+                          value={p.tipo || 'tipo'}
+                          onChange={(ev) => atualizarTipoPavimento(p.id, ev.target.value)}
+                          style={{ fontSize: '11px', padding: '2px 4px' }}
+                        >
+                          {Object.entries(TIPOS_PAV).map(([key, label]) => (
+                            <option key={key} value={key}>{label}</option>
+                          ))}
+                        </select>
                         <button className={styles.btnRemover} onClick={() => removerPavimento(p.id)}>×</button>
                       </div>
                     ))}
@@ -606,6 +629,15 @@ export function Obras({ onNav }) {
                       placeholder="Novo pavimento..."
                       className={styles.listaInput}
                     />
+                    <select
+                      value={tipoNovoPavimento}
+                      onChange={ev => setTipoNovoPavimento(ev.target.value)}
+                      style={{ fontSize: '11px', padding: '2px 4px' }}
+                    >
+                      {Object.entries(TIPOS_PAV).map(([key, label]) => (
+                        <option key={key} value={key}>{label}</option>
+                      ))}
+                    </select>
                     <button className={`btn btn-primary btn-sm ${styles.btnAdd}`} onClick={adicionarPavimento}>+</button>
                   </div>
                 </div>

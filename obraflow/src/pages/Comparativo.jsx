@@ -4,7 +4,13 @@ import { useApp } from '../context/AppContext'
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, LabelList } from 'recharts'
 import styles from './Comparativo.module.css'
 
-const CATEGORIAS = ['Diretos Civil', 'Diretos Instalações', 'Indiretos']
+// Encontra o nome do item de topo (1º nível abaixo da raiz) para usar como "categoria"
+function categoriaDoItem(item, mapaTodos) {
+  if (!item.parent_id) return item.nome
+  const pai = mapaTodos[item.parent_id]
+  if (!pai) return item.nome
+  return categoriaDoItem(pai, mapaTodos)
+}
 
 function fmt(v) {
   return Number(v || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })
@@ -47,21 +53,44 @@ export function Comparativo({ onNav }) {
 
   useEffect(() => {
     if (!obraAtiva?.id) return
-    Promise.all([
-      supabase.from('pacotes').select('id, nome, categoria, valor_total').eq('obra_id', obraAtiva.id),
-      supabase.from('medicoes').select('*').eq('obra_id', obraAtiva.id).order('mes', { ascending: true }),
-    ]).then(([{ data: pacs }, { data: meds }]) => {
-      setPacotes(pacs || [])
-      setMedicoes(meds || [])
-      if (meds?.length) {
-        supabase.from('medicao_detalhes').select('*')
-          .in('medicao_id', meds.map(m => m.id))
-          .then(({ data }) => setDetalhes(data || []))
-      } else {
-        setDetalhes([])
+    carregar()
+  }, [obraAtiva])
+
+  async function carregar() {
+    const { data: todos } = await supabase.from('eap_items').select('*').eq('obra_id', obraAtiva.id)
+    const mapa = {}
+    ;(todos || []).forEach(it => { mapa[it.id] = it })
+
+    const { data: mediveis } = await supabase
+      .from('eap_items')
+      .select('*, eap_composicao(*)')
+      .eq('obra_id', obraAtiva.id)
+      .eq('medivel', true)
+
+    const transformados = (mediveis || []).map(item => {
+      const composicao = item.eap_composicao || []
+      const totalComp = composicao.reduce((s, c) => s + (c.valor || 0), 0)
+      return {
+        id: item.id,
+        nome: item.nome,
+        categoria: categoriaDoItem(item, mapa),
+        valor_total: totalComp || item.valor_orcado || 0,
       }
     })
-  }, [obraAtiva])
+    setPacotes(transformados)
+
+    const { data: meds } = await supabase
+      .from('medicoes').select('*').eq('obra_id', obraAtiva.id).order('mes', { ascending: true })
+    setMedicoes(meds || [])
+
+    if (meds?.length) {
+      const { data: dets } = await supabase.from('medicao_detalhes').select('*')
+        .in('medicao_id', meds.map(m => m.id))
+      setDetalhes(dets || [])
+    } else {
+      setDetalhes([])
+    }
+  }
 
   function pctPacoteMes(pacote, medicaoId) {
     const dets = detalhes.filter(d => d.pac_id === pacote.id && d.medicao_id === medicaoId && d.pct > 0)
@@ -110,6 +139,8 @@ export function Comparativo({ onNav }) {
     </div>
   )
 
+  const categoriasPresentes = [...new Set(pacotes.map(p => p.categoria))]
+
   return (
     <div>
       <div className={`pg-title ${styles.titulo}`}>Comparativo</div>
@@ -145,7 +176,7 @@ export function Comparativo({ onNav }) {
         </div>
       )}
 
-      {CATEGORIAS.map(cat => {
+      {categoriasPresentes.map(cat => {
         const lista = pacotes.filter(p => p.categoria === cat && pacotesMedidos.has(p.id))
         if (!lista.length) return null
         return (
@@ -155,7 +186,7 @@ export function Comparativo({ onNav }) {
               <table className={styles.tabela}>
                 <thead>
                   <tr className={styles.tabelaHead}>
-                    <th className={styles.th}>Pacote</th>
+                    <th className={styles.th}>Item</th>
                     {medicoes.map(m => (
                       <th key={m.id} className={styles.th}>{fmtMes(m.mes).toUpperCase()}</th>
                     ))}

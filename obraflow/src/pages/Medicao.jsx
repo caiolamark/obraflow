@@ -3,7 +3,6 @@ import { useApp } from '../context/AppContext'
 import { supabase } from '../lib/supabase'
 import styles from './Medicao.module.css'
 
-const CATEGORIAS = ['Diretos Civil', 'Diretos Instalações', 'Indiretos']
 const SUBS = ['material', 'mao_obra', 'servico']
 const SUBS_LABEL = { material: 'Material', mao_obra: 'Mão de Obra', servico: 'Serviço/Terceirizado' }
 
@@ -16,12 +15,17 @@ function fmtMes(m) {
   return ['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'][+mo-1]+'/'+y
 }
 
-// Calcula os valores dos subitens de um pavimento baseado na % de medição e na composição do próprio pavimento
+function categoriaDoItem(item, mapaTodos) {
+  if (!item.parent_id) return item.nome
+  const pai = mapaTodos[item.parent_id]
+  if (!pai) return item.nome
+  return categoriaDoItem(pai, mapaTodos)
+}
+
 function calcSubsPavimento(pav, pct) {
   const totalComp = (pav.val_material||0) + (pav.val_mao_obra||0) + (pav.val_servico||0)
   const valorMedido = (pav.valor || 0) * (pct / 100)
   
-  // Se não houver composição cadastrada, divide igualmente
   if (totalComp === 0) {
     const v = valorMedido / 3
     return { val_material: v, val_mao_obra: v, val_servico: v }
@@ -31,6 +35,12 @@ function calcSubsPavimento(pav, pct) {
     val_material: valorMedido * ((pav.val_material||0) / totalComp),
     val_mao_obra: valorMedido * ((pav.val_mao_obra||0) / totalComp),
     val_servico:  valorMedido * ((pav.val_servico||0)  / totalComp),
+  }
+}
+
+function vibrar(ms = 15) {
+  if (typeof navigator !== 'undefined' && navigator.vibrate) {
+    try { navigator.vibrate(ms) } catch (_) { /* ignora */ }
   }
 }
 
@@ -49,16 +59,51 @@ export function Medicao({ onNav }) {
     if (obraAtiva?.id) carregarPacotes()
   }, [obraAtiva])
 
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+  }, [step])
+
   async function carregarPacotes() {
-    const { data } = await supabase
-      .from('pacotes').select('*, pavimentos(*)').eq('obra_id', obraAtiva.id)
-    setPacotes(data || [])
+    const { data: todos } = await supabase.from('eap_items').select('*').eq('obra_id', obraAtiva.id)
+    const mapa = {}
+    ;(todos || []).forEach(it => { mapa[it.id] = it })
+
+    const { data: mediveis, error } = await supabase
+      .from('eap_items')
+      .select('*, eap_composicao(*)')
+      .eq('obra_id', obraAtiva.id)
+      .eq('medivel', true)
+
+    if (error) { console.error(error.message); setPacotes([]); return }
+
+    const transformados = (mediveis || []).map(item => {
+      const composicao = item.eap_composicao || []
+      const totalComp = composicao.reduce((s, c) => s + (c.valor || 0), 0)
+      return {
+        id: item.id,
+        nome: item.nome,
+        categoria: categoriaDoItem(item, mapa),
+        valor_total: totalComp || item.valor_orcado || 0,
+        pavimentos: composicao.map(c => ({
+          id: c.id,
+          pavimento_id: c.pavimento_id,
+          nome: c.nome,
+          valor: c.valor,
+          val_material: c.val_material,
+          val_mao_obra: c.val_mao_obra,
+          val_servico: c.val_servico,
+        })),
+      }
+    })
+
+    setPacotes(transformados)
   }
 
+  const categoriasPresentes = [...new Set(pacotes.map(p => p.categoria))]
+
   async function irStep3() {
-    if (!selecionados.length) return alert('Selecione ao menos um pacote')
+    if (!selecionados.length) return alert('Selecione ao menos um item')
     
-    // Carrega histórico de medições anteriores para calcular o acumulado por pavimento
     const { data: medsAnt } = await supabase
       .from('medicao_detalhes')
       .select('pac_id, pav_nome, pct')
@@ -71,7 +116,6 @@ export function Medicao({ onNav }) {
     })
     setAcumAnt(acum)
     
-    // Inicializa estado dos percentuais para cada pavimento selecionado
     const init = {}
     pacotes.filter(p => selecionados.includes(p.id))
       .forEach(p => p.pavimentos?.forEach(pv => {
@@ -82,7 +126,8 @@ export function Medicao({ onNav }) {
   }
 
   function setPct(key, val, max) {
-    const v = val === '' ? '' : Math.min(Math.max(parseFloat(val) || 0, 0), max)
+    const normalized = typeof val === 'string' ? val.replace(',', '.') : val
+    const v = normalized === '' ? '' : Math.min(Math.max(parseFloat(normalized) || 0, 0), max)
     setPercentuais(p => ({ ...p, [key]: v === '' ? '' : v }))
   }
 
@@ -107,7 +152,6 @@ export function Medicao({ onNav }) {
         
         if (pct <= 0) return
 
-        // Calcula valor medido do pavimento e seus subitens
         const valPavMedido = (pv.valor || 0) * (pct / 100)
         const subs = calcSubsPavimento(pv, pct)
 
@@ -139,6 +183,7 @@ export function Medicao({ onNav }) {
 
   async function salvarMedicao() {
     setSalvando(true)
+    vibrar(20)
     const { totalMes, pctMes, detalhes } = calcResultado()
 
     const { data: med, error: errMed } = await supabase.from('medicoes').insert([{
@@ -164,11 +209,12 @@ export function Medicao({ onNav }) {
       if (errDet) { alert('Erro detalhes: ' + errDet.message); setSalvando(false); return }
     }
     setSalvando(false)
+    vibrar([10, 50, 20])
     onNav('historico')
   }
 
   const resultado = step === 4 ? calcResultado() : null
-  const steps = ['Obra & Mês', 'Pacotes', 'Percentuais', 'Resultado']
+  const steps = ['Obra & Mês', 'Itens', 'Percentuais', 'Resultado']
 
   if (!obraAtiva) return (
     <div className={styles.emptyWrap}>
@@ -196,7 +242,6 @@ export function Medicao({ onNav }) {
         <div className={`pg-title ${styles.titulo}`}>NOVA MEDIÇÃO</div>
       </div>
 
-      {/* Banner da obra ativa */}
       <div className={styles.banner}>
         <div className={styles.bannerDot} />
         <div>
@@ -214,7 +259,6 @@ export function Medicao({ onNav }) {
         </button>
       </div>
 
-      {/* Step indicator */}
       <div className="step-indicator">
         {steps.map((s, i) => (
           <div key={i} className={`step${step === i+1 ? ' active' : step > i+1 ? ' done' : ''}`}>
@@ -223,7 +267,6 @@ export function Medicao({ onNav }) {
         ))}
       </div>
 
-      {/* STEP 1 */}
       {step === 1 && (
         <div>
           <div className="card">
@@ -238,13 +281,21 @@ export function Medicao({ onNav }) {
         </div>
       )}
 
-      {/* STEP 2 */}
       {step === 2 && (
         <div>
           <div className="card">
-            <div className={styles.step2Hint}>Selecione os pacotes que serão medidos neste mês:</div>
+            <div className={styles.step2Hint}>Selecione os itens da EAP que serão medidos neste mês:</div>
+            {pacotes.length === 0 && (
+              <div className="empty-state">
+                <div className="empty-ico">📊</div>
+                <div>Nenhum item medível cadastrado</div>
+                <div style={{ fontSize: '12px', color: 'var(--muted)', marginTop: '4px' }}>
+                  Vá em "Dados da Obra" e marque itens da EAP como medíveis (ícone ☆) para que apareçam aqui.
+                </div>
+              </div>
+            )}
             <div className="pac-select-grid">
-              {CATEGORIAS.map(cat => {
+              {categoriasPresentes.map(cat => {
                 const lista = pacotes.filter(p => p.categoria === cat)
                 if (!lista.length) return null
                 return (
@@ -257,9 +308,9 @@ export function Medicao({ onNav }) {
                         return (
                           <div key={p.id}
                             className={`pac-sel-item${sel ? ' selected' : ''}`}
-                            onClick={() => setSelecionados(sel
+                            onClick={() => { vibrar(10); setSelecionados(sel
                               ? selecionados.filter(id => id !== p.id)
-                              : [...selecionados, p.id])}>
+                              : [...selecionados, p.id]) }}>
                             <div className="chk">{sel ? '✓' : ''}</div>
                             <div>
                               <div className="psi-name">{p.nome}</div>
@@ -281,13 +332,11 @@ export function Medicao({ onNav }) {
         </div>
       )}
 
-      {/* STEP 3 - Percentuais por pavimento com subitens (ÁREA DESTACADA) */}
       {step === 3 && (
         <div>
-          {/* Barra de resumo */}
           <div className={styles.medicaoResumo}>
             <div className={styles.resumoItem}>
-              <div className={styles.resumoLabel}>Pacotes selecionados</div>
+              <div className={styles.resumoLabel}>Itens selecionados</div>
               <div className={styles.resumoValor}>{selecionados.length}</div>
             </div>
             <div className={styles.resumoItem}>
@@ -305,7 +354,7 @@ export function Medicao({ onNav }) {
           </div>
 
           <div id="med-pcts-form">
-            {CATEGORIAS.map(cat => {
+            {categoriasPresentes.map(cat => {
               const lista = pacotes.filter(p => selecionados.includes(p.id) && p.categoria === cat)
               if (!lista.length) return null
               return (
@@ -313,7 +362,7 @@ export function Medicao({ onNav }) {
                   <div className={styles.categoriaMedicaoHeader}>
                     <span className={styles.categoriaMedicaoIcon}>📦</span>
                     <span className={styles.categoriaMedicaoNome}>{cat}</span>
-                    <span className={styles.categoriaMedicaoCount}>{lista.length} pacote(s)</span>
+                    <span className={styles.categoriaMedicaoCount}>{lista.length} item(ns)</span>
                   </div>
                   
                   {lista.map(pac => {
@@ -380,13 +429,15 @@ export function Medicao({ onNav }) {
                                   <div className={styles.pavimentoDireita}>
                                     <div className={styles.inputWrapper}>
                                       <input
-                                        type="number"
-                                        min="0"
-                                        max={max}
-                                        step="0.1"
+                                        type="text"
+                                        inputMode="decimal"
+                                        pattern="[0-9]*[.,]?[0-9]*"
+                                        autoComplete="off"
+                                        enterKeyHint="next"
                                         placeholder="0.0"
                                         value={percentuais[kBase] ?? ''}
                                         onChange={e => setPct(kBase, e.target.value, max)}
+                                        onFocus={e => e.target.select()}
                                         className={`${styles.inputPercentual} ${temValor ? styles.inputComValor : ''}`}
                                       />
                                       <span className={styles.inputSymbol}>%</span>
@@ -409,7 +460,6 @@ export function Medicao({ onNav }) {
                                   )}
                                 </div>
 
-                                {/* Subitens expandidos */}
                                 {temValor && isExp && (
                                   <div className={styles.subitensContainer}>
                                     <div className={styles.subitensHeader}>
@@ -462,7 +512,6 @@ export function Medicao({ onNav }) {
         </div>
       )}
 
-      {/* STEP 4 - Resultado */}
       {step === 4 && resultado && (() => {
         const { totalMes, pctMes, catMap, detalhes } = resultado
         return (
@@ -480,7 +529,6 @@ export function Medicao({ onNav }) {
                 </div>
               </div>
 
-              {/* Tabela por categoria */}
               <table className={styles.resultadoTable}>
                 <thead>
                   <tr>
@@ -505,7 +553,6 @@ export function Medicao({ onNav }) {
                 </tbody>
               </table>
 
-              {/* Breakdown por tipo (agora calculado a partir dos pavimentos) */}
               <div className={styles.resumoSubs}>
                 <div className={styles.resumoSubsTitle}>Breakdown por tipo</div>
                 <div className={styles.resumoSubsGrid}>
@@ -524,13 +571,12 @@ export function Medicao({ onNav }) {
               </div>
             </div>
 
-            {/* Detalhe por pacote/pavimento com subitens */}
             <div className="card">
               <div className={styles.detalheLabel}>Detalhe por pavimento</div>
               <table className={styles.detalheTable}>
                 <thead>
                   <tr>
-                    <th>Pacote</th>
+                    <th>Item</th>
                     <th>Pavimento</th>
                     <th>% Medido</th>
                     <th>Material</th>

@@ -3,7 +3,7 @@ import { supabase } from '../lib/supabase'
 import logoImg from '../assets/logo.png'
 
 export function LoginScreen({ onLogin }) {
-  const [modo, setModo] = useState('entrar')
+  const [modo, setModo] = useState('entrar') // 'entrar' | 'cadastrar' | 'recuperar'
   const [email, setEmail] = useState('')
   const [senha, setSenha] = useState('')
   const [nome, setNome] = useState('')
@@ -13,6 +13,22 @@ export function LoginScreen({ onLogin }) {
 
   async function entrar() {
     setErro(''); setSucesso('')
+
+    if (modo === 'recuperar') {
+      if (!email) { setErro('Informe seu email.'); return }
+      setLoading(true)
+      const { error } = await supabase.auth.resetPasswordForEmail(email, {
+        redirectTo: window.location.origin,
+      })
+      setLoading(false)
+      if (error) {
+        setErro('Não foi possível enviar o email. Tente novamente.')
+      } else {
+        setSucesso('Enviamos um link para redefinir sua senha. Confira seu email.')
+      }
+      return
+    }
+
     if (!email || !senha) { setErro('Preencha email e senha.'); return }
     if (modo === 'cadastrar' && !nome) { setErro('Informe seu nome.'); return }
     setLoading(true)
@@ -35,14 +51,20 @@ export function LoginScreen({ onLogin }) {
     setLoading(false)
   }
 
+  function trocarModo(novoModo) {
+    setModo(novoModo)
+    setErro('')
+    setSucesso('')
+  }
+
   return (
     <div id="login-screen">
       <div className="login-box">
-        <div style={{ 
-          display: 'flex', 
-          flexDirection: 'column', 
-          alignItems: 'center', 
-          marginBottom: '20px' 
+        <div style={{
+          display: 'flex',
+          flexDirection: 'column',
+          alignItems: 'center',
+          marginBottom: '20px'
         }}>
           <img
             src={logoImg}
@@ -51,16 +73,18 @@ export function LoginScreen({ onLogin }) {
           />
         </div>
 
-        <div className="login-tabs">
-          <button className={`login-tab${modo === 'entrar' ? ' active' : ''}`}
-            onClick={() => { setModo('entrar'); setErro(''); setSucesso('') }}>
-            Entrar
-          </button>
-          <button className={`login-tab${modo === 'cadastrar' ? ' active' : ''}`}
-            onClick={() => { setModo('cadastrar'); setErro(''); setSucesso('') }}>
-            Cadastrar
-          </button>
-        </div>
+        {modo !== 'recuperar' && (
+          <div className="login-tabs">
+            <button className={`login-tab${modo === 'entrar' ? ' active' : ''}`}
+              onClick={() => trocarModo('entrar')}>
+              Entrar
+            </button>
+            <button className={`login-tab${modo === 'cadastrar' ? ' active' : ''}`}
+              onClick={() => trocarModo('cadastrar')}>
+              Cadastrar
+            </button>
+          </div>
+        )}
 
         {modo === 'cadastrar' && (
           <div className="fg">
@@ -75,19 +99,65 @@ export function LoginScreen({ onLogin }) {
           <input type="email" value={email} onChange={e => setEmail(e.target.value)} placeholder="seu@email.com" />
         </div>
 
-        <div className="fg">
-          <label>Senha</label>
-          <input type="password" value={senha} onChange={e => setSenha(e.target.value)} placeholder="••••••••"
-            onKeyDown={e => e.key === 'Enter' && entrar()} />
-        </div>
+        {modo !== 'recuperar' && (
+          <div className="fg">
+            <label>Senha</label>
+            <input type="password" value={senha} onChange={e => setSenha(e.target.value)} placeholder="••••••••"
+              onKeyDown={e => e.key === 'Enter' && entrar()} />
+          </div>
+        )}
+
+        {modo === 'entrar' && (
+          <div style={{ textAlign: 'right', marginBottom: '12px' }}>
+            <button
+              type="button"
+              onClick={() => trocarModo('recuperar')}
+              style={{
+                background: 'none',
+                border: 'none',
+                padding: 0,
+                fontSize: '13px',
+                color: 'var(--accent2, #888)',
+                cursor: 'pointer',
+                textDecoration: 'underline'
+              }}
+            >
+              Esqueci minha senha
+            </button>
+          </div>
+        )}
 
         {erro && <div className="login-err">{erro}</div>}
         {sucesso && <div className="login-err" style={{ color: 'var(--accent2)' }}>{sucesso}</div>}
 
         <button className="btn btn-primary" style={{ width: '100%', justifyContent: 'center' }}
           onClick={entrar} disabled={loading}>
-          {loading ? 'Aguarde...' : modo === 'entrar' ? 'Entrar' : 'Criar conta'}
+          {loading
+            ? 'Aguarde...'
+            : modo === 'entrar' ? 'Entrar'
+            : modo === 'cadastrar' ? 'Criar conta'
+            : 'Enviar link de recuperação'}
         </button>
+
+        {modo === 'recuperar' && (
+          <div style={{ textAlign: 'center', marginTop: '12px' }}>
+            <button
+              type="button"
+              onClick={() => trocarModo('entrar')}
+              style={{
+                background: 'none',
+                border: 'none',
+                padding: 0,
+                fontSize: '13px',
+                color: 'var(--accent2, #888)',
+                cursor: 'pointer',
+                textDecoration: 'underline'
+              }}
+            >
+              Voltar para o login
+            </button>
+          </div>
+        )}
       </div>
     </div>
   )

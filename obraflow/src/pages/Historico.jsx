@@ -3,12 +3,7 @@ import { supabase } from '../lib/supabase'
 import { useApp } from '../context/AppContext'
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, Cell } from 'recharts'
 
-const CATEGORIAS = ['Diretos Civil', 'Diretos Instalações', 'Indiretos']
-const CAT_COLORS = {
-  'Diretos Civil': '#f5a623',
-  'Diretos Instalações': '#e8714a',
-  'Indiretos': '#7c6f64',
-}
+const PALETA_CORES = ['#f5a623', '#e8714a', '#7c6f64', '#2980b9', '#8e44ad', '#27ae60', '#c0392b', '#16a085']
 
 function fmt(v) {
   return Number(v || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })
@@ -19,6 +14,14 @@ function fmtMes(mes) {
   const [ano, m] = mes.split('-')
   const nomes = ['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez']
   return `${nomes[parseInt(m)-1]}/${ano}`
+}
+
+// Encontra o nome do item de topo (1º nível abaixo da raiz) para usar como "categoria"
+function categoriaDoItem(item, mapaTodos) {
+  if (!item.parent_id) return item.nome
+  const pai = mapaTodos[item.parent_id]
+  if (!pai) return item.nome
+  return categoriaDoItem(pai, mapaTodos)
 }
 
 function BannerObra({ obraAtiva, onTrocar }) {
@@ -53,14 +56,44 @@ export function Historico({ onNav }) {
   const [medicoes, setMedicoes] = useState([])
   const [expandido, setExpandido] = useState(null)
   const [detalhes, setDetalhes] = useState({})
-  const [pacotes, setPacotes] = useState([])
+  const [pacotes, setPacotes] = useState([]) // itens medíveis da EAP, no formato { id, nome, categoria, valor_total }
+  const [catColors, setCatColors] = useState({})
 
   useEffect(() => {
     if (!obraAtiva?.id) return
-    supabase.from('pacotes').select('id, nome, categoria, valor_total').eq('obra_id', obraAtiva.id)
-      .then(({ data }) => setPacotes(data || []))
+    carregarPacotes()
     carregarMedicoes()
   }, [obraAtiva])
+
+  async function carregarPacotes() {
+    const { data: todos } = await supabase.from('eap_items').select('*').eq('obra_id', obraAtiva.id)
+    const mapa = {}
+    ;(todos || []).forEach(it => { mapa[it.id] = it })
+
+    const { data: mediveis } = await supabase
+      .from('eap_items')
+      .select('*, eap_composicao(*)')
+      .eq('obra_id', obraAtiva.id)
+      .eq('medivel', true)
+
+    const transformados = (mediveis || []).map(item => {
+      const composicao = item.eap_composicao || []
+      const totalComp = composicao.reduce((s, c) => s + (c.valor || 0), 0)
+      return {
+        id: item.id,
+        nome: item.nome,
+        categoria: categoriaDoItem(item, mapa),
+        valor_total: totalComp || item.valor_orcado || 0,
+      }
+    })
+
+    setPacotes(transformados)
+
+    const cats = [...new Set(transformados.map(p => p.categoria))]
+    const cores = {}
+    cats.forEach((c, i) => { cores[c] = PALETA_CORES[i % PALETA_CORES.length] })
+    setCatColors(cores)
+  }
 
   async function carregarMedicoes() {
     const { data } = await supabase
@@ -133,6 +166,8 @@ export function Historico({ onNav }) {
     </div>
   )
 
+  const categoriasPresentes = [...new Set(pacotes.map(p => p.categoria))]
+
   return (
     <div>
       <div className="pg-title" style={{ fontSize: '2rem', fontWeight: 800, textTransform: 'uppercase', marginBottom: '16px' }}>
@@ -178,7 +213,7 @@ export function Historico({ onNav }) {
                   ) : (
                     <>
                       <div style={{ fontSize: '11px', fontWeight: 700, letterSpacing: '1px', opacity: 0.5, marginBottom: '12px', textTransform: 'uppercase' }}>
-                        % Medido por Pacote
+                        % Medido por Item
                       </div>
                       <div style={{ width: '100%', height: 220, marginBottom: '24px' }}>
                         <ResponsiveContainer width="100%" height="100%">
@@ -188,7 +223,7 @@ export function Historico({ onNav }) {
                             <Tooltip content={<CustomTooltip />} />
                             <Bar dataKey="pct" radius={[4, 4, 0, 0]} maxBarSize={48}>
                               {chartData.map((entry, i) => (
-                                <Cell key={i} fill={CAT_COLORS[entry.categoria] || '#f5a623'} />
+                                <Cell key={i} fill={catColors[entry.categoria] || '#f5a623'} />
                               ))}
                             </Bar>
                           </BarChart>
@@ -196,7 +231,7 @@ export function Historico({ onNav }) {
                       </div>
 
                       <div style={{ display: 'flex', gap: '16px', marginBottom: '20px', flexWrap: 'wrap' }}>
-                        {Object.entries(CAT_COLORS).map(([cat, cor]) => (
+                        {Object.entries(catColors).map(([cat, cor]) => (
                           <div key={cat} style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '11px', opacity: 0.7 }}>
                             <div style={{ width: 10, height: 10, borderRadius: 2, background: cor }} />
                             {cat}
@@ -204,7 +239,7 @@ export function Historico({ onNav }) {
                         ))}
                       </div>
 
-                      {CATEGORIAS.map(cat => {
+                      {categoriasPresentes.map(cat => {
                         const itensCat = pacotesAgrupados.filter(p => p.categoria === cat)
                         if (!itensCat.length) return null
                         return (

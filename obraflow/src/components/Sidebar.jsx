@@ -1,45 +1,37 @@
 import logoImg from '../assets/logo.png'
-import {
-  Hammer,
-  ClipboardList,
-  CalendarDays,
-  BarChart3,
-  TrendingUp,
-  GanttChartSquare
-} from 'lucide-react'
+import { Hammer, CalendarRange, LayoutDashboard, Settings } from 'lucide-react'
+
+const ICON = { size: 20, color: '#39b54a' }
 
 export function Sidebar({ activePage, onNav }) {
+  // `paginas` = ids de página (do seu App.jsx) que mantêm o item destacado.
+  // AJUSTE esses ids conforme o seu App.jsx. Só 'obras', 'medicao' e 'historico'
+  // eu tenho certeza que existem (aparecem nos onNav dos seus arquivos).
   const items = [
     {
       id: 'obras',
-      icon: <Hammer size={20} color="#39b54a" />,
-      label: 'Obras'
-    },
-    {
-      id: 'medicao',
-      icon: <ClipboardList size={20} color="#39b54a" />,
-      label: 'Nova Medição'
-    },
-    {
-      id: 'historico',
-      icon: <CalendarDays size={20} color="#39b54a" />,
-      label: 'Histórico'
-    },
-    {
-      id: 'comparativo',
-      icon: <BarChart3 size={20} color="#39b54a" />,
-      label: 'Comparativo'
+      label: 'Obras',
+      icon: <Hammer {...ICON} />,
+      paginas: ['obras', 'detalhe', 'medicao', 'historico', 'comparativo', 'resumo'],
     },
     {
       id: 'planejamento',
-      icon: <GanttChartSquare size={20} color="#39b54a" />,
-      label: 'Planejamento'
+      label: 'Planejamento',
+      icon: <CalendarRange {...ICON} />,
+      paginas: ['planejamento'],
     },
     {
-      id: 'resumo',
-      icon: <TrendingUp size={20} color="#39b54a" />,
-      label: 'Resumo de Obra'
-    }
+      id: 'dashboard',
+      label: 'Dashboard Geral',
+      icon: <LayoutDashboard {...ICON} />,
+      paginas: ['dashboard'],
+    },
+    {
+      id: 'configuracoes',
+      label: 'Configurações',
+      icon: <Settings {...ICON} />,
+      paginas: ['configuracoes'],
+    },
   ]
 
   return (
@@ -51,40 +43,22 @@ export function Sidebar({ activePage, onNav }) {
           display: 'flex',
           flexDirection: 'column',
           alignItems: 'center',
-          gap: '4px'
+          gap: '4px',
         }}
       >
-        <img
-          src={logoImg}
-          alt="EvO"
-          style={{
-            width: '150px',
-            height: 'auto',
-            display: 'block'
-          }}
-        />
+        <img src={logoImg} alt="EvO" style={{ width: '150px', height: 'auto', display: 'block' }} />
       </div>
 
       <nav className="nav">
         {items.map(item => (
           <div
             key={item.id}
-            className={`nav-item ${
-              activePage === item.id ? 'active' : ''
-            }`}
+            className={`nav-item ${item.paginas.includes(activePage) ? 'active' : ''}`}
             onClick={() => onNav(item.id)}
           >
-            <span
-              className="ico"
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center'
-              }}
-            >
+            <span className="ico" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
               {item.icon}
             </span>
-
             {item.label}
           </div>
         ))}
